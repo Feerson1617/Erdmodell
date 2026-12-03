@@ -20,7 +20,12 @@ try{
   await page.waitForFunction(()=>window.geoObservatory?.().ready);
   const options=[...(await visibleRoutes(page)).values()].filter(r=>r.key.startsWith("geo-place/")).map(r=>[r.key.slice(10),r.title]);
   for(const [id,title] of options){
-    await open("place",id);await settle();await page.click("#geo-help");
+    await open("place",id);await settle();
+    if(id==="local-helgoland") {
+      assert.match(await page.locator("#modelnote").innerText(),/30 m Messraster/);
+      assert.doesNotMatch(await page.locator("#modelnote").innerText(),/Warft/);
+    }
+    await page.click("#geo-help");
     const help=await page.locator("#content").innerText();
     assert.match(help,/Ziehen|Mausrad|Kartenpunkt|Achsen/);
     assert.ok(help.includes(await page.locator("#geo-title").innerText()),title);

@@ -185,7 +185,7 @@ export class GeographicExperience {
     private world: World,
     private obs: Observatory,
     private observation: Observation,
-    private navigate: (mode: World["mode"]) => void,
+    private navigate: (mode: World["mode"],site?:string) => void,
   ) {
     this.nationalBoundary.name = "Deutschland · Staatsgrenze";
     this.nationalBoundary.visible = false;
@@ -717,8 +717,7 @@ export class GeographicExperience {
     }
     if (id.startsWith("local-") && landscapes.has(id.slice(6))) {
       this.focus = {};
-      this.navigate("place");
-      this.world.visit(id.slice(6));
+      this.navigate("place",id.slice(6));
       return;
     }
     await this.journey(id);

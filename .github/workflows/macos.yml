@@ -57,7 +57,7 @@ jobs:
           if-no-files-found: error
   classroom:
     name: Offline-HTML · Modellgeometrie, Unterrichtsabläufe und Bestand
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 165
     env:
       G68_SOAK_MINUTES: '45'
@@ -83,7 +83,7 @@ jobs:
           path: test-results/G65/HTML/
   comparison:
     name: Identischer Renderer · G6.9 und G6.9.1
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
@@ -110,10 +110,35 @@ jobs:
         with:
           name: Direktvergleich
           path: test-results/G65/Vergleich/
+  tools:
+    name: Werkzeugprüfung · Gruppe ${{ matrix.shard }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 135
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm run build && npm run standalone
+      - run: node tests/g691-panel-audit.mjs ${{ matrix.shard }} 12
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Werkzeugabnahme-${{ matrix.shard }}
+          path: test-results/Funktionsaudit/
+          if-no-files-found: error
   package:
     name: Sichtprüfung und Prüfsummen
     runs-on: ubuntu-24.04
-    needs: [mac, classroom, comparison]
+    needs: [mac, classroom, comparison, tools]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -130,6 +155,10 @@ jobs:
         with:
           name: Direktvergleich
           path: test-results/Abnahme/Vergleich
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: Werkzeugabnahme-*
+          path: test-results/Abnahme/Unterwerkzeuge
       - run: python3 scripts/g691/report.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

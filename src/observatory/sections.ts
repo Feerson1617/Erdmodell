@@ -11,6 +11,12 @@ const palette:Record<Rock,[number,string,string]>={
   warm:[0xa07050,"Verformbarer Mantel","Heißes Mantelgestein ist überwiegend fest. Über lange Zeit kann es sich verformen."],
   wedge:[0x899265,"Mantelkeil","Hier liegt Mantelgestein über der absinkenden Platte."],
   fault:[0x876550,"Störungszone","Hier grenzt bewegtes Gestein an den benachbarten Gesteinskörper."]};
+const sectionReadings:Record<string,string>={
+  "Abtauchende ozeanische Kruste":"Die ozeanische Kruste bildet den oberen Teil der absinkenden Platte. Zusammen mit dem starren obersten Mantel taucht sie unter die Oberplatte ab.",
+  "Kruste der Oberplatte":"Diese Kruste gehört zur Platte über dem abtauchenden Plattenrand. Am Kontakt können sich die beiden Platten verhaken.",
+  "Neu gebildete ozeanische Kruste":"Am mittelozeanischen Rücken erstarrt Schmelze. So bildet sich zwischen den auseinanderweichenden Platten neue ozeanische Kruste.",
+  "Aufsteigender Mantel":"Unter den auseinanderweichenden Platten steigt überwiegend festes Mantelgestein auf. Bei sinkendem Druck kann ein Teil davon schmelzen."
+};
 function material(kind:Rock,r:RegionalScene,accreted=false){
   const m=new T.MeshStandardMaterial({color:palette[kind][0],roughness:kind==="basalt"?.79:.94,side:T.DoubleSide});
   m.customProgramCacheKey=()=>"g6-"+kind+accreted+Boolean(r.lib);
@@ -64,7 +70,7 @@ function solid(r:RegionalScene,kind:Rock,side:number,point:(u:number,v:number,z:
   const g=new T.BufferGeometry();g.setIndex(indices);g.setAttribute("position",new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();
   g.setAttribute("bedFraction",new T.Float32BufferAttribute(parameters.filter((_,i)=>i%2===1),1));
   g.setAttribute("geologyCoord",g.attributes.position.clone());
-  const m=new T.Mesh(g,material(kind,r,Boolean(label)));m.name=label??(kind==="basalt"&&r.faultModel.kind==="interface"&&side===-r.faultModel.dipSign?"Abtauchende ozeanische Kruste":r.faultModel.kind==="interface"&&side===r.faultModel.dipSign&&["basalt","continental"].includes(kind)?"Kruste der Oberplatte":palette[kind][1]);m.userData.explanation={name:m.name,answer:palette[kind][2]};r.section.add(m);
+  const m=new T.Mesh(g,material(kind,r,Boolean(label)));m.name=label??(kind==="basalt"&&r.faultModel.kind==="interface"&&side===-r.faultModel.dipSign?"Abtauchende ozeanische Kruste":r.faultModel.kind==="interface"&&side===r.faultModel.dipSign&&["basalt","continental"].includes(kind)?"Kruste der Oberplatte":palette[kind][1]);m.userData.explanation={name:m.name,answer:sectionReadings[m.name] ?? palette[kind][2]};r.section.add(m);
   if(label&&r.spec.process==="ridge"){g.setAttribute("sectionU",new T.Float32BufferAttribute(parameters.filter((_,i)=>i%2===0),1));g.setAttribute("coupling",new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));m.frustumCulled=false;}
   else r.bindRock(g,side,(i,z)=>point(parameters[i*2],parameters[i*2+1],z)[1]);
   return m;

@@ -13,3 +13,15 @@
 Die Originalbilder des ausgelieferten G6.9 stehen in Ausgangsstand. Bedienpruefung enthält einen zusammenhängenden Rundgang mit zehn Originalbildern. Fremdpruefung enthält getrennt entstandene Soll-Erwartungen, Suchergebnisse, echte Neustarts und unabhängige Bildbelege. Der G6.9-Favorit wurde vor dem Wechsel der Einzeldatei angelegt und im gleichen Browserprofil mit G6.9.1 erneut bedient.
 
 Quellcode- und automatisierte Logikprüfung decken sich nur teilweise mit einer Bedienprüfung. Die aufgezeichneten Interaktionen, Bildvergleiche und fachlichen Einzelurteile haben jeweils ihren eigenen Geltungsbereich. Eine sichtbare Schaltfläche im Inventar allein belegt ihre Funktion nicht. Offene Wege sind getrennt zu kennzeichnen. Die physische M1- und Smartboard-Prüfung entfällt auf ausdrücklichen Wunsch. Die praktischen Eigenschaften dieser Geräte einschließlich echter Touchbedienung und Lesbarkeit aus dem Sitzabstand bleiben unbewertet.
+
+## Fachliche Anschlussprüfung
+
+Im Plattenatlas blieb nach dem Anklicken einer Platte ursprünglich der Steckbrief verdeckt. Im korrigierten Stand öffnet sich die Karte mit Lage, Bewegung und Beispielgrenze. In der Präsentation erscheint die Erklärung kompakt am Modell. Der Übergang von der Afrikanischen Platte zum Ostafrikanischen Graben wurde unabhängig bedient.
+
+Im Seenvergleich bestand die Erklärung des Seeobjekts anfangs allein aus der Tiefenangabe. Beim Anklicken erläutert sie jetzt die dargestellte maximale Wassertiefe und den gemeinsamen Maßstab. Die kurze Maßzahl an der Geometrie bleibt erhalten.
+
+Beim Anklicken der Fossilfundstellen erschien anfangs die allgemeine Aussage über Pangäa. Die Erklärung nennt jetzt jeweils das angeklickte Becken, seine heutige Lage und den Zusammenhang der Mesosaurus-Funde. Bei Helgoland blieb der Modellhinweis für die zuvor geladene Hallig stehen. Die Ortsauswahl lädt jetzt direkt das gewählte Gebiet und synchronisiert Hinweis und Ortswerkzeuge.
+
+Das Zukunftsszenario zeigte beim ersten Aufbau zeitweise nur den Ozean. Das Laden der Kontinentalgeometrie löst jetzt eine neue Darstellung aus. Beim Szenariowechsel richtet sich die Kamera auf die betreffenden Landflächen. Im korrigierten Originalbild sind die Kontinente und der Hinweis auf das hypothetische Szenario sichtbar.
+
+Im Subduktionsschnitt erläuterte die abtauchende ozeanische Kruste fälschlich nur die Krustenbildung am Rücken. Die Erklärung unterscheidet nun die abtauchende Platte, die Oberplatte und die Neubildung am Rücken anhand des tatsächlich angeklickten Körpers.

@@ -362,14 +362,14 @@ function updateNote() {
     note.textContent = labels ? "Lithosphäre: Erdkruste und starrer oberster Mantel. Untergrenze schematisch." : "Referenzmaßstab · Schraffur für den starren Außenbereich. Untergrenze schematisch.";
   }
 }
-function navigate(mode: World["mode"]) {
+function navigate(mode: World["mode"],site?:string) {
   const leavingRegional=Boolean(observatory?.mode);
   observatory?.close();
   if(leavingRegional&&(mode==="plates"||mode==="globe"))world.nav.fly({lat:15,lon:-20,d:16000,tilt:0,bearing:0},true);
   if (mode === "inside") world.inside();
   else if (mode === "nyos") world.visit("nyos");
   else if (mode === "plates") world.plates();
-  else if (mode === "place") world.visit();
+  else if (mode === "place") world.visit(site);
   else world.globe();
   renderSide();
 }

@@ -45,6 +45,19 @@ const explain:Record<string,string>={
   rift:"Die Kruste wird gedehnt. Entlang schräger Brüche sinkt ein Teil ab. So entsteht ein Graben.",
   hotspot:"Die Platte bewegt sich über einer länger beständigen Schmelzquelle. Nacheinander entstehen Vulkane."
 };
+const evidenceDescriptions:Record<string,string>={
+  "Paranábecken":"Im Paranábecken in Südamerika wurden Fossilien des wasserlebenden Reptils Mesosaurus gefunden. Funde desselben Reptils im südlichen Afrika stützen die frühere Verbindung der beiden Kontinente. Die Tiere lebten vor dem ältesten gezeigten Zeitschnitt.",
+  "Karoo-Becken":"Das Karoo-Becken im südlichen Afrika enthält Fossilien von Mesosaurus. Zusammen mit den Funden im südamerikanischen Paranábecken sprechen sie für eine frühere Verbindung der beiden Kontinente. Die Markierung zeigt die Fundregion.",
+  "Appalachen":"In den nordamerikanischen Appalachen finden sich Gesteine und Strukturen, die sich mit Teilen des kaledonischen Gebirgsgürtels jenseits des heutigen Atlantiks verbinden lassen.",
+  "Schottische Highlands":"Die Highlands in Schottland gehören zum kaledonischen Gebirgsgürtel. Verwandte Gesteine und Strukturen in Nordamerika belegen eine gemeinsame geologische Geschichte.",
+  "Afrikanischer Kontinentalrand":"Der westafrikanische Kontinentalrand passt zum östlichen Rand Südamerikas. Der Kontinentalrand umfasst auch Gebiete unter dem Meeresspiegel.",
+  "Südamerikanischer Kontinentalrand":"Am östlichen Rand Südamerikas lässt sich die frühere Nachbarschaft zu Afrika nachvollziehen. Für den Vergleich ist auch der unter Wasser liegende Teil des Kontinents wichtig.",
+  "Dwyka-Gruppe · Karoo-Becken":"Eiszeitliche Ablagerungen der Dwyka-Gruppe im südlichen Afrika dokumentieren die spätpaläozoische Vereisung Gondwanas. Sie sind älter als der älteste dargestellte Zeitschnitt.",
+  "Itararé-Gruppe · Paranábecken":"Ablagerungen der Itararé-Gruppe in Südamerika enthalten Spuren früherer Vergletscherung. Zusammen mit Befunden aus Afrika und Indien belegen sie die Vereisung Gondwanas.",
+  "Talchir-Formation · Indien":"Die Talchir-Formation in Indien enthält eiszeitliche Ablagerungen. Vergleichbare Befunde auf den anderen Teilen Gondwanas stützen die Rekonstruktion des früheren Südkontinents.",
+  "Indien":"Die Markierung folgt Indien bei der Bewegung nach Norden. Sie zeigt die rekonstruierte Lage im gewählten Zeitschnitt.",
+  "Australien":"Die Markierung zeigt die rekonstruierte Position Australiens. Im zeitlichen Vergleich wird die Trennung von der Antarktis sichtbar."
+};
 export class Observatory {
   mode:""|"map"|"regional"|"time"|"studio"|"seismic"="";readonly maps=new MapLayers();region?:RegionalScene;
   theme:Theme="earthquake";private revision=0;private message="";private lastUI="";private labels:HTMLElement;private objectLabels:ObjectLabels;private timePins:AnnotationLayer;private timeKey="";private timeLayout=0;
@@ -505,7 +518,12 @@ export class Observatory {
     const point=timeline.evidenceCentre();
     if(point) this.world.nav.fly({...point,d:11500,tilt:0,bearing:0},false);
   }
+  private evidenceText(name:string,fallback:string) {
+    if(!this.timeline?.layer) return fallback;
+    return evidenceDescriptions[name] ?? fallback;
+  }
   private explainEvidence(name:string,detail:string) {
+    detail=this.evidenceText(name,detail);
     if(claimObject(name,detail) || !allowsLabel(name)) return;
     const field=$("g-evidence-name");
     setReading("g-evidence-name",name+" · "+detail);
@@ -563,9 +581,9 @@ export class Observatory {
     this.action("g-today",()=>{t.playing=false;t.compare=false;t.scenario="past";t.setYear(0);this.draw();});
     this.change("g-speed",v=>{t.speed=Number(v);});
     this.change("g-station",v=>{t.playing=false;t.setYear(Number(v));this.draw();});
-    this.change("g-scenario",v=>{t.playing=false;t.scenario=v as Scenario;t.setYear(v==="past"?Math.min(0,t.year):Math.min(Math.max(5,t.year),scenarios[t.scenario].end));this.draw();});
+    this.change("g-scenario",v=>{t.playing=false;t.scenario=v as Scenario;t.setYear(v==="past"?Math.min(0,t.year):Math.min(Math.max(5,t.year),scenarios[t.scenario].end));this.focusTime();this.draw();});
     this.change("g-compare",()=>{if(t.year<=0)t.setYear(5);t.compare=!t.compare;if(t.compare&&t.overview)this.focusTime();this.draw();});
-    const text:Record<string,string>={ice:"Eiszeitliche Ablagerungen im Paraná-, Karoo- und Talchir-Becken zeugen von der spätpaläozoischen Vereisung Gondwanas. Beckenmarker, keine Eisgrenzen. Die Vereisung liegt vor dem ältesten Zeitschnitt.",margin:"Die Ränder Südamerikas und Afrikas liegen in der Rekonstruktion näher beieinander. Auch überflutete Teile gehören zum Kontinent.",fossil:"Reste des Süßwasserreptils Mesosaurus finden sich im Paraná- und im Karoo-Becken. Die Punkte markieren Fundregionen. Die Tiere lebten vor der hier gezeigten Zeit.",rock:"In den Appalachen und im kaledonischen Gebirgsgürtel finden sich Spuren einer gemeinsamen alten Gebirgsbildung. Die Punkte markieren Untersuchungsregionen.",india:"Indien wandert im Modell nach Norden.",australia:"Australien trennt sich von der Antarktis."};
+    const text:Record<string,string>={ice:"Eiszeitliche Ablagerungen im Paraná-, Karoo- und Talchir-Becken zeugen von der spätpaläozoischen Vereisung Gondwanas. Beckenmarker, keine Eisgrenzen. Die Vereisung liegt vor dem ältesten Zeitschnitt.",margin:"Die Ränder Südamerikas und Afrikas liegen in der Rekonstruktion näher beieinander. Auch überflutete Teile gehören zum Kontinent.",fossil:"Fossilien des wasserlebenden Reptils Mesosaurus finden sich im Paraná- und im Karoo-Becken. Die Punkte markieren Fundregionen. Die Tiere lebten vor der hier gezeigten Zeit.",rock:"In den Appalachen und im kaledonischen Gebirgsgürtel finden sich Spuren einer gemeinsamen alten Gebirgsbildung. Die Punkte markieren Untersuchungsregionen.",india:"Indien wandert im Modell nach Norden.",australia:"Australien trennt sich von der Antarktis."};
     this.change("g-evidence-kind",v=>{t.layer=v;if(t.year>0)t.setYear(0);const point=t.evidenceCentre();if(point)this.world.nav.fly({...point,d:16700,tilt:0,bearing:0},true);$("g-evidence-info").textContent=text[v]||"";$("g-evidence-name").textContent="";});
     $("g-evidence-info").textContent=text[t.layer]||"";
     this.action("g-magnet",()=>this.fromPanel(()=>this.openRegion(reference("island","magnet"))));this.action("g-real-events",()=>this.fromPanel(()=>this.openMap()));

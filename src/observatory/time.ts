@@ -161,7 +161,7 @@ export class TimeGlobe {
   private lastImage="";cached=false;
   render(dt:number,gl:T.WebGLRenderer,camera:T.PerspectiveCamera){
     if(this.playing){const max=this.scenario==="past"?0:Math.min(scenarios[this.scenario].end,this.compare?scenarios[this.second].end:Infinity);this.setYear(this.year+dt*this.speed*this.direction);if(this.year===max||this.year===-250)this.playing=false;}
-    const image=[this.model,this.second,this.compare,this.overview,this.year,this.layer,this.tracking,this.trail,this.gnss,this.showBoundaries,this.evidence.length,this.reconstruction.ready,this.displayed.join(),gl.domElement.width,gl.domElement.height,camera.aspect,camera.fov,...camera.matrixWorld.elements].join("|");
+    const image=[this.model,this.second,this.compare,this.overview,this.year,this.layer,this.tracking,this.trail,this.gnss,this.showBoundaries,this.evidence.length,this.reconstruction.ready,!!this.models,this.displayed.join(),gl.domElement.width,gl.domElement.height,camera.aspect,camera.fov,...camera.matrixWorld.elements].join("|");
     this.cached=this.ready&&!this.playing&&this.lastImage===image;if(this.cached)return true;
     this.lastImage=image;
     this.reconstruction.draw(Math.abs(this.year),this.model==="past",this.tracking,this.trail);

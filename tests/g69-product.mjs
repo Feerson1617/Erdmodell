@@ -1,3 +1,4 @@
+import {PNG} from "pngjs";
 import {toolInventory} from "./g691-controls.mjs";
 import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
@@ -79,6 +80,28 @@ export async function geographicProduct(page,out,film){
   const topics=[...(await visibleRoutes(page)).keys()].filter(k=>k.startsWith("geo-topic/")).map(k=>k.slice(10));
   for (const id of topics) {
     await visit("topic",id);
+    if(id==="future") {
+      const shot=PNG.sync.read(await page.locator("#earth").screenshot());
+      let land=0,samples=0;
+      for(let y=Math.floor(shot.height*.3);y<shot.height*.67;y+=4)
+        for(let x=Math.floor(shot.width*.31);x<shot.width*.69;x+=4){
+          const i=4*(y*shot.width+x);
+          if(shot.data[i]>105 && shot.data[i]>1.15*shot.data[i+2]) land++;
+          samples++;
+        }
+      assert.ok(land/samples>.02,"Im gerenderten Zukunftsszenario sind keine Kontinentalflächen erkennbar");
+      await capture("Zukunft-Kontinente");
+    }
+    if(id==="fossil") {
+      if(await page.locator("#geo-tools").getAttribute("aria-expanded")==="true") await page.click("#geo-tools");
+      for(const [name,region] of [["Paranábecken","Südamerika"],["Karoo-Becken","Afrika"]]){
+        await page.getByRole("button",{name,exact:true}).click();
+        assert.equal(await page.locator("#dialog[open] #dialogTitle").innerText(),name);
+        const explanation=await page.locator("#content p").innerText();
+        assert.ok(explanation.includes(region) && explanation.includes("Mesosaurus"),explanation);
+        await page.click("#closeDialog");
+      }
+    }
     if(id==="inside" || id==="seismic-forms"){
       const label=page.locator(id==="inside"?"#pins button:visible":"button.seismic-label:visible").first();
       await label.click();await page.locator("#dialog[open]").waitFor();await capture("Begriff-"+id);await page.click("#closeDialog");
@@ -104,6 +127,21 @@ export async function geographicProduct(page,out,film){
     }
     await writeFile(join(out,"Navigationswege.json"),JSON.stringify(edges,null,2));
   }
+  const sites=[];
+  for(const entry of (await visibleRoutes(page)).values()) {
+    if(!entry.key.startsWith("geo-place/"))continue;
+    const id=entry.key.slice(10);current=entry.key;
+    await route("place",id);await settled();
+    const location=await page.locator("#geo-crumb").innerText(),title=await page.locator("#geo-title").innerText();
+    if(id==="local-helgoland")assert.match(await page.locator("#modelnote").innerText(),/30 m Messraster/);
+    const tools=await toolInventory(page);
+    await page.click("#geo-help");
+    const help=await page.locator("#content").innerText();
+    assert.ok(help.includes(title) && help.includes(location),entry.title+" · "+help);
+    await page.click("#closeDialog");
+    sites.push({id,label:entry.title,location,title,tools,help});
+  }
+  await writeFile(join(out,"Ortsfunktionen.json"),JSON.stringify(sites,null,2));
   await route("topic","globe");await settled();
   await page.emulateMedia({reducedMotion:null});
   await writeFile(join(out,"G69.json"),JSON.stringify({views,terms,screens,movies},null,2));
