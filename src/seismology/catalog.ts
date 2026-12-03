@@ -30,7 +30,7 @@ export const regionViews: Record<
 > = {
   shield: { name:"Hawaii · Schildvulkan",site:"hawaii",camera:"land",progress:0,eruption:"effusive" },
   lava: { name:"Hawaii · effusive Eruption",site:"hawaii",camera:"vent",progress:0.42,eruption:"effusive" },
-  cone: { name:"Japan · Schichtvulkan",site:"japan",camera:"land",progress:0,eruption:"explosive" },
+  cone: { name:"Japan · Vulkanbogen und Japangraben",site:"japan",camera:"land",progress:0,eruption:"explosive" },
   plume: { name:"Japan · explosive Eruption",site:"japan",camera:"vent",progress:0.42,eruption:"explosive" },
   park: {
     name: "Parkfield · Erdbebenentstehung",
@@ -169,18 +169,27 @@ export function titleFor(id: string) {
 export function viewOptions(id: string): [string, string][] {
   if (atlasViews[id])
     return Object.entries(atlasViews).map(([k, v]) => [k, v.name]);
-  if (regionViews[id]?.eruption) return Object.entries(regionViews).filter(([,v])=>v.eruption).map(([k,v])=>[k,v.name]);
-  if (regionViews[id])
-    return Object.entries(regionViews).map(([k, v]) => [k, v.name]);
-  return Object.entries(families[familyOf(id)!].variants);
+  const group = variantGroups.find(group => group.includes(id));
+  if (group) return group.map(key => [key, titleFor(key)]);
+  const family = familyOf(id);
+  return family ? Object.entries(families[family].variants) : [];
 }
+const variantGroups: string[][] = [
+  ["park","strain","break","focus","parkWaves"], ["nepal"], ["tohoku"], ["zao"],
+  ["shield","lava"], ["cone","plume"], ["storage","degassing","contact"],
+  ["forms","maunaCut","zaoCut"], ["mixing","turnover","mixCompare"],
+  ["dissolved","waterColumn","unsaturated","pipeCut"], ["profiles","conductivity","inventory"],
+  ["lakeCompare","landCompare"]
+];
+export const studyIds = [...Object.keys(atlasViews), ...Object.keys(regionViews),
+  ...Object.values(families).flatMap(family => Object.keys(family.variants))];
 // The link is a reversible change of scale or model, accessible alongside free navigation.
 export const connections: Record<string, [string, string]> = {
-  maunaCut:["forms","Mit Zaōzan vergleichen"],zaoCut:["forms","Mit Mauna Loa vergleichen"],contactDetail:["maar","Zum ganzen Maar"],mixCompare:["dissolved","Gaslösung"],waterColumn:["nyos-event","Zur Ausbreitung im Tal"],pipeCut:["profiles","Historische Tiefenprofile"],profiles:["inventory","Gesamtvorrat zeigen"],inventory:["profiles","Tiefenprofile zeigen"],conductivity:["profiles","CO₂ zeigen"],landCompare:["lakeCompare","Gemeinsamer Maßstab"],forms:["shield","Hawaii auf der Erde"],
-  shield:["lava","Lavafluss zeigen"], lava:["cone","Mit Japan vergleichen"],cone:["plume","Eruption zeigen"],plume:["storage","Magmatischer Untergrund"],
+  maunaCut:["forms","Mit Zaōzan vergleichen"],zaoCut:["forms","Mit Mauna Loa vergleichen"],contactDetail:["maar","Zum ganzen Maar"],mixCompare:["dissolved","Gaslösung"],waterColumn:["nyos-event","Zur Ausbreitung im Tal"],pipeCut:["profiles","Historische Tiefenprofile"],profiles:["inventory","Gesamtvorrat zeigen"],inventory:["profiles","Tiefenprofile zeigen"],conductivity:["profiles","CO₂ zeigen"],landCompare:["lakeCompare","Gemeinsamer Maßstab"],forms:["place:maunaloa","Hawaii auf der Erde"],
+  shield:["lava","Lavafluss zeigen"], lava:["forms","Mit Japan vergleichen"],cone:["plume","Eruption zeigen"],plume:["storage","Magmatischer Untergrund"],
   storage:["degassing","Gastransport"],degassing:["monitor","Zur Überwachung"],contact:["maar","Zur Maarentstehung"],
   eifel:["ulmen","Nach Ulmen"],towns:["ulmen","Zum Ulmener Maar"],wittlich:["towns","Beide Orte im Relief"],ulmen:["lakeCut","See im Schnitt"],aerial:["lakeCut","See im Schnitt"],lakeCut:["maar","Entstehung zeigen"],maar:["ulmen","Zum heutigen Maar"],dryMaar:["eifel","Zur Vulkaneifel"],
-  turnover:["mixing","Mit stabilem Tiefenwasser vergleichen"],mixing:["dissolved","Gelöstes Gas"],dissolved:["nyos-event","Nyos 1986"],lakeCompare:["ulmen","Nach Ulmen"],
+  turnover:["mixCompare","Mit stabilem Tiefenwasser vergleichen"],mixing:["dissolved","Gelöstes Gas"],dissolved:["nyos-event","Nyos 1986"],lakeCompare:["ulmen","Nach Ulmen"],
   distribution: ["boundaries", "Grenzen zeigen"],
   boundaries: ["park", "Parkfield öffnen"],
   depthMap: ["observed", "Japan im Schnitt"],

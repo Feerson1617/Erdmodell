@@ -1,5 +1,5 @@
 import {FreeOrientation,viewpoints} from "./free-orientation";
-import { explorationMenu } from "./exploration-menu";
+import { explorationMenu, type MenuTarget } from "./exploration-menu";
 import { towns } from "../seismology/ulmen-wittlich";
 import {seismicLegend} from "../seismology/legend";
 import { atlasViews,connections,familyOf,isView,titleFor } from "../seismology/catalog";
@@ -46,6 +46,7 @@ type Location = {
   mode: World["mode"];
   depth: string;
   reveals: ReturnType<typeof disclosure>;
+  panel?: {open:boolean; details:string[]; scroll?:number};
   restoreBase?: (current: () => boolean) => Promise<void>;
 };
 const el = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -184,7 +185,7 @@ export class GeographicExperience {
     private world: World,
     private obs: Observatory,
     private observation: Observation,
-    private navigate: (mode: World["mode"]) => void,
+    private navigate: (mode: World["mode"],site?:string) => void,
   ) {
     this.nationalBoundary.name = "Deutschland · Staatsgrenze";
     this.nationalBoundary.visible = false;
@@ -224,6 +225,7 @@ export class GeographicExperience {
       option(seismic,"seismic-"+id,name);
     const volcanism=groups(topics,"Vulkanismus");
     for(const id of ["zao","forms","shield","cone","storage","degassing","contact"])option(volcanism,"seismic-"+id,titleFor(id));
+    option(volcanism,"seismic-zaoCut","Japan · Schichtvulkan");
     const lakeTopics=groups(topics,"Maare und Seen");
     for(const id of ["maar","eifel","ulmen","mixCompare","mixing","dissolved","waterColumn","pipeCut","profiles","landCompare","lakeCompare"])option(lakeTopics,"seismic-"+id,titleFor(id));
     option(lakeTopics,"nyos-section","Nyos · Seeprofil");option(lakeTopics,"nyos-event","Nyos · limnische Eruption");option(lakeTopics,"nyos-pipe","Nyos · kontrollierte Entgasung");
@@ -265,7 +267,12 @@ export class GeographicExperience {
       list.selectedIndex = 0;
       if (value) { this.closePresentationTools(); void this.map(value); }
     };
-    explorationMenu(this.locationControls, topics, list, () => {
+    const visit = (target: MenuTarget) => {
+      this.closePresentationTools();
+      if (target.kind === "place") void this.map(target.id);
+      else void this.topic(target.id);
+    };
+    explorationMenu(this.locationControls, topics, list, visit, () => {
       const observing = this.depth === "observe";
       const title = el("geo-title").textContent || modelTitle(this.obs,this.world);
       const id=this.obs.lessonView ?? "";
@@ -284,19 +291,43 @@ export class GeographicExperience {
       const description = observing ? "Die Ansicht ist zur eigenständigen Beobachtung geöffnet." :
         [title, this.orient(), el("geo-model-limit").hidden ? "" : el("geo-model-limit").textContent].filter(Boolean).join(" · ");
       const actions = [];
-      const available = (id: string) => !el(id).hidden;
+      const available = (id: string) => {
+        const node=el(id);
+        return node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible";
+      };
       if (!observing && !this.obs.study?.diagram && guidance[familyOf(id) ?? ""]) actions.push(guidance[familyOf(id)!]);
       if (this.obs.study?.diagram) actions.push("Achsen, Messzeitpunkte und Werte vergleichen.");
       else if(this.obs.atlasState?.flat) actions.push("Einen Kartenpunkt auswählen und die dort verfügbaren Daten öffnen.");
       else if(this.obs.study && !this.obs.study.controls.enableRotate) actions.push("Mit dem Mausrad den Kartenausschnitt vergrößern oder verkleinern.");
       else actions.push("Durch Ziehen den Blickwinkel ändern.");
       if (available("geo-play")) actions.push("Animation abspielen, pausieren und die Modellzeit verändern.");
-      if (available("geo-release")) actions.push("Mit Begriff freigeben einzelne Strukturen aufdecken.");
+      if (observing && available("geo-release")) actions.push("Mit Begriff freigeben einzelne Strukturen aufdecken.");
       if (this.world.mode === "inside" && !observing) actions.push("Schalen auswählen und ihre Eigenschaften betrachten.");
       if (this.obs.atlasState && !observing) actions.push("Unter Werkzeuge Kartenebenen wählen. Standorte und katalogisierte Erdbeben lassen sich räumlich vergleichen. Sie zeigen keine zeitgleichen Ausbrüche.");
       if (!this.obs.mode && this.world.mode==="globe") actions.push("Mit Mausrad oder zwei Fingern die Größe des Ausschnitts verändern.");
+      if (!observing && available("geo-tools")) {
+        const panel = el("sidebar");
+        const descriptions = new Set<string>();
+        for (const control of panel.querySelectorAll<HTMLElement>("button,summary,select,input")) {
+          let visible=true;
+          for(let node: HTMLElement|null=control;node && node!==panel;node=node.parentElement) {
+            if(node.hidden || getComputedStyle(node).display==="none") { visible=false; break; }
+          }
+          if(!visible || control.matches(":disabled")) continue;
+          const name=control.getAttribute("aria-label") || (control instanceof HTMLInputElement || control instanceof HTMLSelectElement
+            ? control.labels?.[0]?.firstChild?.textContent : control.textContent);
+          if(name?.trim()) descriptions.add(name.trim());
+        }
+        if(descriptions.size) actions.push("Unter Werkzeuge: "+Array.from(descriptions).join(", ")+".");
+      }
+      if(!observing && this.obs.timeState) actions.push(this.obs.timeState.model==="past" ?
+        "Die Kontinentlagen sind Rekonstruktionen. Fossilfundregionen sind räumlich vereinfacht." :
+        "Die künftige Lage der Kontinente hängt vom gewählten Szenario ab.");
       const variants = el<HTMLSelectElement>("geo-preset");
-      const related = !observing && available("geo-preset") ? Array.from(variants.options).filter(o=>o.value).slice(0,3).map(o=>o.text).join(", ") : "";
+      const related = !observing && available("geo-preset") ? Array.from(variants.options).filter(o=>o.value).map(o=>o.text).join(", ") : "";
+      const availableControls = ["geo-section","geo-return","geo-land","geo-back","geo-tools","geo-clear"].filter(key=>available(key) && !(observing && key==="geo-tools")).map(key => el(key).textContent);
+      if (availableControls.length) actions.push("Erreichbare Schaltflächen: " + availableControls.join(", ") + ".");
+      if (!el("geo-step").hidden && (this.presentation || !observing && available("geo-tools"))) actions.push(this.presentation ? "Einzelschritt unter Steuerung." : "Einzelschritt unter Werkzeuge.");
       return [description,actions.join(" "),related ? "Unter Darstellungen: "+related : "Weitere Themen und Orte über „Was lernen wir heute?“ öffnen."];
     });
     this.toolbar.id = "geo-dock";
@@ -352,7 +383,7 @@ export class GeographicExperience {
     el("geo-land").onclick = () => void this.relief();
     el("geo-section").onclick = () => {
       const p = this.currentPlace();
-      if(this.atVent()) void this.topic(this.focus.vent==="maunaloa"?"seismic-maunaCut":"seismic-zaoCut");
+      if(this.atVent()) void this.topic(this.atVent()==="maunaloa"?"seismic-maunaCut":"seismic-zaoCut");
       else if (p) this.openSection(p.model);
     };
     el("geo-return").onclick = () => {
@@ -449,6 +480,7 @@ export class GeographicExperience {
       this.closePresentationTools();
       this.drawer(opening);
     };
+    obs.beforePanelNavigation=()=>{this.remember();this.focus={};};
     obs.visitStudy=(id,time)=>void this.topic("seismic-"+id,time);
     obs.visitModel = (id) => void this.topic("process-" + id);
     obs.visitPlace = (id) => void this.map(id);
@@ -504,6 +536,14 @@ export class GeographicExperience {
     if(study&&id==="maar"&&study.time>=.19&&study.time<.55)return ["contactDetail","Kontakt vergrößern"];
     return id?connections[id]:undefined;
   }
+  revealTool(id:string) {
+    if(this.depth==="observe" || this.presentation) return false;
+    const target=document.getElementById(id);
+    if(!target) return false;
+    this.drawer(true);
+    target.scrollIntoView({block:"start"});
+    return true;
+  }
   private drawer(open: boolean) {
     document.body.classList.toggle("geo-tools-open", open);
     el("geo-tools").setAttribute("aria-expanded", String(open));
@@ -519,6 +559,8 @@ export class GeographicExperience {
     if (value === "observe") this.drawer(false);
     this.signature = "";
     this.pinKey = "";
+    this.lastTick = -Infinity;
+    this.update(performance.now());
   }
   beginRecall() {
     this.invalidate();
@@ -527,15 +569,25 @@ export class GeographicExperience {
     return () => this.epoch === epoch;
   }
   capture() {
-    return { focus: { ...this.focus }, depth: this.neutral ? "neutral" : this.depth };
+    const panel={scroll:el("sidebar").scrollTop,open:document.body.classList.contains("geo-tools-open"),details:[...el("sidebar").querySelectorAll<HTMLDetailsElement>("details[open][id]")].map(node=>node.id)};
+    return { panel, focus: { ...this.focus }, depth: this.neutral ? "neutral" : this.depth };
   }
-  restore(saved?: { focus?: MapFocus; depth?: string }) {
+  private restorePanel(panel?: Location["panel"]) {
+    if (!panel?.open || this.presentation || this.depth==="observe") return;
+    this.drawer(true);
+    for(const node of el("sidebar").querySelectorAll<HTMLDetailsElement>("details[id]"))
+      node.open=Array.isArray(panel.details) && panel.details.includes(node.id);
+    if(Number.isFinite(panel.scroll)) el("sidebar").scrollTop=panel.scroll!;
+  }
+  restore(saved?: { focus?: MapFocus; depth?: string; panel?: Location["panel"] }) {
     this.invalidate();
     this.history = [];
     this.focus = {};
     if (saved?.focus) {
       const f = saved.focus;
       this.focus = {
+        vent: f.vent === "maunaloa" || f.vent === "zaozan" ? f.vent : undefined,
+        lake: f.lake === "ulmen" || f.lake === "nyos" ? f.lake : undefined,
         place: f.place && Object.hasOwn(places, f.place) ? f.place : undefined,
         space: f.space && Object.hasOwn(regions, f.space) ? f.space : undefined,
         overview: f.overview === true,
@@ -546,18 +598,14 @@ export class GeographicExperience {
     }
     this.neutral = saved?.depth === "neutral";
     if (this.focus.overview && this.obs.mode === "map") {
-      const g = this.focus.country === "Kamerun" ? { lat: 6, lon: 12.5, d: 1600 } : this.focus.country ? { lat: 51.1, lon: 10.3, d: 1600 } : this.currentPlace();
-      if (this.focus.country) this.obs.maps.boundaries.visible = false;
-      if (g && !this.withinOverview()) {
-        const dest = { lat: g.lat, lon: g.lon, d: this.focus.country ? 1600 : 3400, tilt: 0, bearing: 0 };
-        this.goal = dest;
-        this.world.nav.fly(dest, false);
-      }
+      if (!this.withinOverview()) this.focus = {};
+      this.obs.maps.boundaries.visible = !this.focus.country && !this.focus.lake;
     }
     this.depth = this.observation.active ? "observe" : saved?.depth === "explain" ? "explain" : "terms";
     document.body.dataset.infoDepth = this.depth;
     this.signature = this.pinKey = "";
     this.drawer(false);
+    this.restorePanel(saved?.panel);
   }
   private remember() {
     if (!this.settled) {
@@ -571,6 +619,7 @@ export class GeographicExperience {
     if (scene.region) scene.region.settings.playing = false;
     this.history.push({
       scene,
+      panel:this.capture().panel,
       focus: { ...this.focus },
       mode: this.world.mode,
       depth: this.neutral ? "neutral" : this.depth,
@@ -618,6 +667,11 @@ export class GeographicExperience {
     this.pinKey = "";
   }
   private async map(id: string) {
+    if (!(Object.hasOwn(viewpoints,id) || Object.hasOwn(places,id) ||
+      id.startsWith("space-") && Object.hasOwn(regions,id.slice(6)) ||
+      id.startsWith("local-") && landscapes.has(id.slice(6)) ||
+      ["*","country-cm","country-de","eifel","ulmen","towns","wittlich","globe-ulmen","globe-nyos"].includes(id)))
+      throw new Error("Unbekanntes Ortsziel: " + id);
     this.remember();
     if(viewpoints[id]){
       const [,lat,lon,d]=viewpoints[id];
@@ -664,8 +718,7 @@ export class GeographicExperience {
     }
     if (id.startsWith("local-") && landscapes.has(id.slice(6))) {
       this.focus = {};
-      this.navigate("place");
-      this.world.visit(id.slice(6));
+      this.navigate("place",id.slice(6));
       return;
     }
     await this.journey(id);
@@ -708,6 +761,12 @@ export class GeographicExperience {
     else await this.obs.openBoundary(step, "process");
   }
   private async topic(value: string, startTime?: number, recordHistory = true) {
+    const baseModes = ["globe","inside","place","plates","nyos"] as const;
+    const baseMode = baseModes.find(mode => mode === value);
+    if (!baseMode && !["nyos-event","nyos-pipe","nyos-section","global","layers","forces","system","research","events",
+      "past","future","quake","sea","volcano","risk","mechanics","wegener","fossil"].includes(value) &&
+      !(value.startsWith("process-") && Object.hasOwn(processes,value.slice(8))) &&
+      !(value.startsWith("seismic-") && isView(value.slice(8)))) throw new Error("Unbekanntes Themenziel: " + value);
     if (recordHistory) this.remember();
     const epoch = this.epoch;
     this.focus = {};
@@ -732,12 +791,22 @@ export class GeographicExperience {
       return;
     }
     if (value === "global") await this.journey("*");
+    else if (value === "mechanics") this.obs.openStudio({ interior: true, division: "mechanics" });
     else if (value === "layers") this.obs.openStudio({ interior: true });
     else if (value === "forces") this.obs.openConcept("forces");
     else if (value === "system") await this.obs.openResearch({flat:false,layers:["bounds","quakes","volcano","trench"],magnitude:5.5,depth:750});
     else if (value === "research") {
       await this.obs.openResearch();
       if (epoch === this.epoch && !this.presentation) this.drawer(true);
+    } else if (value === "wegener" || value === "fossil") {
+      await this.obs.openEvidence(value === "fossil" ? "fossil" : "margin");
+      if(epoch!==this.epoch) return;
+      if (this.depth !== "observe") {
+        this.drawer(true);
+        const evidence=el<HTMLDetailsElement>("g-evidence");
+        evidence.open = true;
+        evidence.scrollIntoView({block:"start"});
+      }
     } else if (value === "events") await this.obs.openMap();
     else if (value === "past" || value === "future") {
       this.obs.openTime();
@@ -755,7 +824,7 @@ export class GeographicExperience {
         this.obs.region.cameraView("water");
         this.obs.draw();
       }
-    } else this.navigate(value as World["mode"]);
+    } else if (baseMode) this.navigate(baseMode);
   }
   private async back() {
     const item = this.history.pop();
@@ -775,7 +844,7 @@ export class GeographicExperience {
     this.restoring = false;
     this.setDepth(item.depth);
     if (this.depth === "observe") restoreDisclosure(item.reveals);
-    if (item.scene.map.research && !item.scene.lessonView && !this.presentation) this.drawer(true);
+    this.restorePanel(item.panel);
     this.signature = "";
     this.pinKey = "";
   }
@@ -797,13 +866,16 @@ export class GeographicExperience {
     this.setTime(step ? Math.min(+bar.max, +bar.value + jump) : +bar.min);
   }
   private atVent() {
-    if (!this.focus.vent || this.obs.mode || this.world.mode!=="globe") return false;
-    const [,lat,lon]=viewpoints[this.focus.vent],p=this.world.nav.pose;
-    return Math.abs(p.lat-lat)<.48 && Math.abs(p.lon-lon)<.55 && p.d<280;
+    if (this.obs.mode || this.world.mode !== "globe" || this.world.nav.flight) return;
+    const p = this.world.nav.pose;
+    return (["maunaloa","zaozan"] as const).find(id => {
+      const [,lat,lon] = viewpoints[id];
+      return p.d < 280 && Math.abs(p.lat-lat)<0.48 && Math.abs(angularDistance(p.lon,lon))<0.55;
+    });
   }
   private orient() {
     const id=this.obs.lessonView;
-    if(this.atVent()) return (this.focus.vent==="maunaloa"?"Pazifik › Hawaii › Mauna Loa":"Asien › Japan › Zaōzan")+" · Regional";
+    if(this.atVent()) return (this.atVent()==="maunaloa"?"Pazifik › Hawaii › Mauna Loa":"Asien › Japan › Zaōzan")+" · Regional";
     if(id==="maunaCut")return "Pazifik › Hawaii › Mauna Loa · Geländeschnitt";
     if(id==="zaoCut")return "Asien › Japan › Zaōzan · Geländeschnitt";
     if(id==="forms")return "Hawaii › Mauna Loa · Japan › Zaōzan";
@@ -962,12 +1034,12 @@ export class GeographicExperience {
     if (this.goal && !this.world.nav.flight && !this.matchesGoal() && !this.awaiting) {
       this.flight = undefined;
       this.goal = undefined;
-      if (this.focus.country) this.obs.maps.boundaries.visible = true;
+      if (this.focus.country || this.focus.lake) this.obs.maps.boundaries.visible = true;
       this.focus = {};
     }
     if (!this.awaiting && !this.restoring && !this.flight && !this.world.nav.flight &&
         this.obs.mode === "map" && this.focus.overview && !this.withinOverview()) {
-      if (this.focus.country) this.obs.maps.boundaries.visible = true;
+      if (this.focus.country || this.focus.lake) this.obs.maps.boundaries.visible = true;
       this.focus = {};
       this.goal = undefined;
     }
@@ -1040,7 +1112,7 @@ export class GeographicExperience {
             this.world.mode === "nyos" ||
             this.obs.mode === "time"),
         clear: this.depth === "observe" && document.body.classList.contains("show-some-labels"),
-        tools: !side.hidden && this.depth !== "observe",
+        tools: !side.hidden && this.depth !== "observe" && !(this.obs.study && (staticModel || familyOf(this.obs.lessonView ?? "")==="section")),
         preset: (this.world.mode==="nyos" && !this.obs.mode || !!el("studio-preset") || !!this.obs.lessonView) && this.depth !== "observe",
       }))
         el("geo-" + id).hidden = !show;
@@ -1054,6 +1126,11 @@ export class GeographicExperience {
         preset = el<HTMLSelectElement>("geo-preset");
       if(this.obs.lessonView){
         presetOptions(preset,this.obs.lessonView,this.relatedStudy());
+        if(this.obs.lessonView==="zaoCut") {
+          const group=groups(preset,"Regionaler Zusammenhang");
+          option(group,"related:cone","Vulkanbogen und Japangraben");
+          option(group,"related:plume","Explosive Eruption im Vulkanbogen");
+        }
         if(this.obs.lessonView==="lakeCompare"){
           const field=document.querySelector<HTMLSelectElement>(".lake-evidence select");
           if(field){
@@ -1091,7 +1168,7 @@ export class GeographicExperience {
     if (!title.hidden)
       text(
         title,
-        this.atVent() ? viewpoints[this.focus.vent!][0] : this.obs.lessonView ? titleFor(this.obs.lessonView) : this.focus.lake ? lakeSites[this.focus.lake].name+" auf der Erde" : this.focus.country === "Kamerun" ? "Kamerun in Zentralafrika" : this.nationalBoundary.visible ? "Deutschland in Mitteleuropa" : !this.obs.mode && this.world.mode==="globe" && !orientation.includes("Global") ? orientation.split(" · ")[0] : globeOutsideSite ? "Die Erde im Überblick" : modelTitle(this.obs, this.world),
+        this.atVent() ? viewpoints[this.atVent()!][0] : this.obs.lessonView ? titleFor(this.obs.lessonView) : this.focus.lake ? lakeSites[this.focus.lake].name+" auf der Erde" : this.focus.country === "Kamerun" ? "Kamerun in Zentralafrika" : this.nationalBoundary.visible ? "Deutschland in Mitteleuropa" : !this.obs.mode && this.world.mode==="globe" && !orientation.includes("Global") ? orientation.split(" · ")[0] : globeOutsideSite ? "Die Erde im Überblick" : modelTitle(this.obs, this.world),
       );
     for (const [id, value] of [
       ["geo-clock", !staticModel && (ready || !!this.obs.timeState?.displayedTime) && !anonymous && !globeOutsideSite ? timeCaption(this.obs, this.world, this.depth==="explain") : ""],

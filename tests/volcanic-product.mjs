@@ -104,7 +104,7 @@ export async function volcanicProduct(
     await place("hawaii");
     await open("shield");
     await relate("lava");
-    await relate("cone");
+    await relate("forms");
     report.routes.push("B");
     await open("storage");
     await relate("degassing");
@@ -231,6 +231,7 @@ export async function volcanicProduct(
         await open("shield");
         await open("lava", true);
         await playback(15);
+        await open("cone");
         await open("plume", true);
         await playback(15);
       });

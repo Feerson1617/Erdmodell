@@ -47,12 +47,18 @@ export class FreeOrientation {
     const countries=points.map(p=>landAt(Math.atan2(p.x,p.z)*180/Math.PI,Math.asin(p.y/R)*180/Math.PI));
     const known=countries.filter(l=>!!l);
     let name="Erde";
+    const singleCountry = !!countries[0] && countries.every(l=>l && l[0]===countries[0]?.[0]);
+    let scale = span>2000 ? "Kontinental" : span>600 && singleCountry ? "National" : span>35 ? "Regional" : "Lokal";
     if(known.length && known.every(l=>l[1]===known[0][1]))name=continents[known[0][1]]||name;
     if(span<1600 && countries.every(l=>l && l[0]===countries[0]?.[0]))name=countries[0]![0];
     for(const [place,a,b,dist] of Object.values(viewpoints)){
-      if(span<dist*1.8 && Math.hypot(lat-a,(lon-b)*Math.cos(lat*Math.PI/180))*111<dist*.35){name=place;break;}
+      if(span<dist*1.8 && Math.hypot(lat-a,(lon-b)*Math.cos(lat*Math.PI/180))*111<dist*.35){name=place;if(place==="Alpen")scale="grenzüberschreitender Gebirgsraum";break;}
     }
-    this.last=name+" · "+(span>2000?"Kontinental":span>600?"National":span>35?"Regional":"Lokal");
+    // The islands belong to the USA. Their country polygon would otherwise
+    // label an ocean-scale view centred on the archipelago as North America.
+    if (lat>17 && lat<24 && lon>-162 && lon< -153 && !name.includes("Mauna"))
+      name = span < 1800 ? "Pazifik › Hawaii" : "Pazifik";
+    this.last=name+" · "+scale;
     return this.last;
   }
 }

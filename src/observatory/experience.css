@@ -336,7 +336,7 @@ body.geo-experience.geo-tools-open:not(.observing) #desk #sidebar:not([hidden]) 
   max-width: 190px;
 }
 .geo-experience #geo-dock select#geo-info {
-  width: clamp(96px, 8vw, 135px);
+  width:auto;max-width:none;
 }
 .geo-experience .geo-selector select {
   min-width: 0;
@@ -512,5 +512,10 @@ body.geo-experience.geo-tools-open #desk:has(#geo-advanced-playback button:not([
 #content input[type=search] {width:100%; padding:.65rem; font:inherit}
 .geo-categories,.geo-results {display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.8rem}
 .geo-categories button[aria-pressed=true] {background:#366457}
+.geo-results h3 {flex-basis:100%;margin:.35rem 0 0;font-size:1rem}
 .geo-results button {text-align:left}
 #geo-help {min-width:2.5rem}
+
+#dialog.term-reading {width:min(360px,92vw);padding:16px;margin:0;inset:auto 10px 60px auto;max-height:42svh}
+#dialog.term-reading::backdrop {background:transparent}
+#dialog.term-reading h2 {font-size:1.15rem}

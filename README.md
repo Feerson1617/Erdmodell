@@ -1,5 +1,9 @@
 # GeoRisiko für Mac
 
+## G6.9.1 · Bedienwege und unabhängige Produktprüfung
+
+Die Suche öffnet auch Einzelbelege, Geländeprofile und Messdiagramme. Gespeicherte Vulkan- und Seenansichten behalten ihre Anschlusswerkzeuge. [Bedienübersicht](docs/g691/Bedienung.md) · [Unabhängige Soll-Matrix](docs/g691/Fremdpruefung/Soll-Matrix.md)
+
 ## G6.9 · Geographische Erkundung
 
 Über **Was lernen wir heute?** lassen sich Themen und Orte gemeinsam suchen. **?** erklärt die aktuelle Ansicht. Mauna Loa und Zaōzan sind auf dem Globus mit Satellitenbild und Höhenmodell verbunden. [Bedienung und Entwicklungsstand](docs/g69-abnahme.md)
@@ -79,6 +83,6 @@ npm ci
 npm run mac:build
 ```
 
-Die App, das DMG und das alternative App-ZIP liegen unter `artifacts/macos/`. `artifacts/GeoRisiko-G6.9-Web-Test.html` startet auch einzeln per Doppelklick. Zur Entwicklung dienen `npm run dev` und `npm run build`. [Architektur, Funktionsbestand und weitere Phasen](docs/mac-architektur.md) · [Fachanhang zum Plattenatlas](docs/plattenatlas-g4.3.1.md)
+Die App, das DMG und das alternative App-ZIP liegen unter `artifacts/macos/`. `artifacts/GeoRisiko-G6.9.1-Web-Test.html` startet auch einzeln per Doppelklick. Zur Entwicklung dienen `npm run dev` und `npm run build`. [Architektur, Funktionsbestand und weitere Phasen](docs/mac-architektur.md) · [Fachanhang zum Plattenatlas](docs/plattenatlas-g4.3.1.md)
 
 Die frühere G4.3.1-Unterrichtsausgabe mit ihren vollständigen Buildwegen liegt im gesicherten Ausgangscommit. [Archivstand](https://github.com/Feerson1617/Erdmodell/tree/0e74d47e683fe8eccbc9563d51999b696a1ef180)

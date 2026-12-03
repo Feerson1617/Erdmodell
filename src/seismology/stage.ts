@@ -193,8 +193,8 @@ export class Stage {
     name: string,
     detail = "",
     show: (t: number) => boolean = () => true,
+    explanation = detail || termDetails[name],
   ) {
-    const explanation = detail || termDetails[name];
     const node = document.createElement(explanation ? "button" : "div");
     node.className = "seismic-label";
     if(explanation) node.dataset.explanation=explanation;

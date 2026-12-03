@@ -97,6 +97,7 @@ export class World {
   onNyosObject?: (label:Annotation)=>void;
   onLayer?: (i: number) => void;
   onBoundary?: () => void;
+  onPlateReading?: (code:string)=>void;
   plateOptions: PlateOptions = { boundaries: false, names: false, types: false, category: "all", plate: "" };
   mosaic?: PlateMosaic;
   profiles: ReturnType<typeof buildProfiles> = {};
@@ -239,7 +240,7 @@ export class World {
           this.selectBoundary(boundary);
           if (!boundary && !this.processSite) {
             const hit = this.mosaic?.pick(ray);
-            if (hit) { claimObject(hit.object.name,names[hit.object.name]+" · "+(this.profiles[hit.object.name]?.place??""));this.inspectPlate(hit.object.name, hit.point); this.mosaic!.track(hit); }
+            if (hit) { claimObject(hit.object.name,names[hit.object.name]+" · "+(this.profiles[hit.object.name]?.place??""));this.inspectPlate(hit.object.name, hit.point); this.mosaic!.track(hit);this.onPlateReading?.(hit.object.name); }
           }
           this.onBoundary?.();
         }

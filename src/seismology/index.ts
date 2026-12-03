@@ -113,12 +113,13 @@ export function presetOptions(select: HTMLSelectElement, id: string, related?: r
     group.append(...variants.map(([value, title]) => new Option(title, value)));
     select.append(group);
   }
-  if (related && !variants.some(([value]) => value === related[0])) {
+  const link = related && (related[0].startsWith("place:") ? related[0] : "related:" + related[0]);
+  if (related) {
     const group = document.createElement("optgroup");
     group.label = "Fachlicher Zusammenhang";
-    group.append(new Option(related[1], "related:" + related[0]));
+    group.append(new Option(related[1], link));
     select.append(group);
   }
   select.dataset.seismic = id;
-  select.dataset.related = related ? (variants.some(([value]) => value === related[0]) ? related[0] : "related:" + related[0]) : "";
+  select.dataset.related = link ?? "";
 }

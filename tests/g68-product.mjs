@@ -183,8 +183,7 @@ export async function ubProduct(page, out, { app, film = false } = {}) {
   await study("mixing");
   await study("turnover", true);
   await time(0.5);
-  await related("mixing");
-  await study("mixCompare", true);
+  await related("mixCompare");
   await time(0.51);
   await shot("C-Zirkulation");
   report.routes.C = [

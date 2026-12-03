@@ -1,0 +1,65 @@
+{
+  "rows": [
+    {
+      "name": "Mauna Loa",
+      "label": "01-Start",
+      "title": "Die Erde im Überblick",
+      "crumb": "Erde · Global"
+    },
+    {
+      "name": "Mauna Loa",
+      "label": "02-Regional",
+      "title": "Pazifik › Hawaii",
+      "crumb": "Pazifik › Hawaii · Regional"
+    },
+    {
+      "name": "Mauna Loa",
+      "label": "03-Gipfel",
+      "title": "Mauna Loa · Hawaii",
+      "crumb": "Pazifik › Hawaii › Mauna Loa · Regional"
+    },
+    {
+      "name": "Mauna Loa",
+      "label": "04-Schnitt",
+      "title": "Mauna Loa · Geländeschnitt",
+      "crumb": "Pazifik › Hawaii › Mauna Loa · Geländeschnitt"
+    },
+    {
+      "name": "Mauna Loa",
+      "label": "05-Heraus",
+      "title": "Pazifik",
+      "crumb": "Pazifik · Kontinental"
+    },
+    {
+      "name": "Zaōzan",
+      "label": "01-Start",
+      "title": "Die Erde im Überblick",
+      "crumb": "Erde · Global"
+    },
+    {
+      "name": "Zaōzan",
+      "label": "02-Regional",
+      "title": "Asien",
+      "crumb": "Asien · Regional"
+    },
+    {
+      "name": "Zaōzan",
+      "label": "03-Gipfel",
+      "title": "Zaōzan · Japan",
+      "crumb": "Asien › Japan › Zaōzan · Regional"
+    },
+    {
+      "name": "Zaōzan",
+      "label": "04-Schnitt",
+      "title": "Zaōzan · Geländeschnitt",
+      "crumb": "Asien › Japan › Zaōzan · Geländeschnitt"
+    },
+    {
+      "name": "Zaōzan",
+      "label": "05-Heraus",
+      "title": "Asien",
+      "crumb": "Asien · Kontinental"
+    }
+  ],
+  "issues": []
+}

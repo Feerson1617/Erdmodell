@@ -39,7 +39,7 @@ const routes = [
 let favorite;
 try {
   for (const [i, file] of files.entries()) {
-    const version = i ? "G6.9" : "G6.8.2";
+    const version = i ? "G6.9.1" : "G6.9";
     const dir = join(
       process.env.G65_OUT || "test-results/G65/Vergleich",
       version,
@@ -70,7 +70,7 @@ try {
       startMs: performance.now() - start,
       commit: i
         ? process.env.TEST_COMMIT
-        : "d49322677c91979a9cf6b5cfe1bc7117182cafc0",
+        : "913090940e0dd84663f471cc9c10b640ef77b35e",
       samples: [],
       errors: [],
     };
@@ -109,7 +109,7 @@ try {
     };
     if (i) {
       await page.click("#saved-views");
-      await selectControl(page, "#saved-list", { label: "G6.8.2 GeoRisiko" });
+      await selectControl(page, "#saved-list", { label: "G6.9 GeoRisiko" });
       await page.click("#view-apply");
       await lesson("waterColumn");
       assert.ok(
@@ -124,7 +124,7 @@ try {
       await topic("seismic-waterColumn");
       await page.locator("#geo-time").fill("0.63");
       await page.click("#saved-views");
-      await page.fill("#view-name", "G6.8.2 GeoRisiko");
+      await page.fill("#view-name", "G6.9 GeoRisiko");
       await page.click("#view-save");
       await page.click("#view-close");
       favorite = await page.evaluate(() =>
