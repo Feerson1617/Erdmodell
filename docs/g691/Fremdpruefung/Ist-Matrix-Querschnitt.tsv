@@ -2,7 +2,7 @@ ID	Unabhängige Beurteilung	Beobachtung, Beleg oder verbleibende Grenze
 U01	Teilweise	Vergleich → Hawaii → Schnitt → zweifach Zurück auf Stand 1; Gegenwirkung der Zoombewegung in diese Kette nicht eingeschlossen. build1/04 bis 07.
 U02	Teilweise	Beide spezifischen Gipfelschnitte nach Prozessneustart erreichbar und geformt wie erwartet. Beide Original/Wiederhergestellt/Schnitt-Bildreihen build2/FAV-*.jpg.
 U03	Teilweise	Hawaii, Kamerun und Ulmen separat anhand der Szenen und Rückwege überprüft; keine durchgängige Gleichwertigkeitsprüfung aller Regionalbeispiele. V0003, V0059, V0060.
-U04	Teilweise	Regionale Ausschnitte von Parkfield und Japan begutachtet. Japan-Einstieg als Schichtvulkan irreführend, siehe build6/Japan-Einstieg.jpg.
+U04	Teilweise	Regionale Ausschnitte von Parkfield und Japan begutachtet. Der irreführende Japan-Einstieg aus Stand 6 öffnet auf Stand 7 den richtigen Schnitt. Zwei benannte Anschlussmodelle und Rückwege im Film belegt.
 U05	Teilweise	V0017 im realen Rundgang zeigt heutige Landschaft des Ulmener Maars; Rückweg protokolliert. Nicht die gesamte Prozessentwicklung zur gleichen Zeit verglichen.
 U06	Teilweise	V0019 bis V0029 sowie V0062 unterscheiden Ulmener Maar, Wittlicher Senke und Orientierungskarte visuell. Freier Zoomzustand über alle Übergänge offen.
 U07	Teilweise	V0060 zeigt geographischen Marker in Kamerun; Rückkehr im UI-Protokoll. Nyos-Favorit bleibt nach Neustart verortet. Freies Auszoomen innerhalb derselben Kette offen.
@@ -20,7 +20,7 @@ U18	Teilweise	Parkfield-Schutz separat von japanischem Ursachenmodell. Nachweis 
 U19	Teilweise	Fundregionen unter geschlossenem Panel auf Stand 5; Rückweg aus Magnetstreifen auf Stand 2. Gemeinsame durchgängige Phase bis zum heutigen Plattenrand fehlt.
 U20	Teilweise	Zahlreiche einzeln bediente Verbindungen in V0015–V0086, beide Seen im Film des Stands 4. Kein belegter vollständiger Durchlauf aller neun Stationen zurück mit ursprünglicher Modellzeit.
 F01	Beobachtet im konkreten Weg	Offline-Dateien in separaten Browserkontexten, alle sieben öffentlich sichtbaren Themenregister. build2/rundgang.jsonl.
-F02	Teilweise	19 Suchbegriffe tatsächlich einzeln eingegeben; Gasinventar und Mesosaurus bis zum Ziel bewertet. Auswahl aller 19 einschließlich Leer-/Fehlersuche offen.
+F02	Teilweise	Im Stand 7 alle 19 Suchbegriffe einzeln eingetippt und je einen tatsächlich sichtbaren Treffer ausgewählt. Ziel, Zeitpunkt und Beschriftung in Ist-Matrix-Suche.tsv. Ungültige Eingabe und direkte Erholung hier offen.
 F03	Teilweise	Echte Wahl der Darstellungen und realer Rückweg im eigenen Browser, siehe Ist-Matrix-Darstellungen.tsv.
 F04	Teilweise	Mehrere Werkzeuge geöffnet, u.a. Fossilbelege und Untermenüs Plattenatlas. Sämtliche unteren Bedienflächen in allen Modellen nicht abgedeckt.
 F05	Teilweise	Modellzeit und Verlauf beim Formenvergleich/Favoriten und im Größenlauf bedient. Pause/Stabilität jeder einzelnen Animation offen.
@@ -43,12 +43,12 @@ F21	Technisch teilweise blockiert	Getrennte Offline-HTML am Linux-x86_64-Browser
 F22	Nicht auf letztem Stand geprüft	Durchgängiger Film 7:47 auf Stand 4. Rundgänge auf anderen Ständen ergeben keinen unabhängigen 45-Minuten-Lauf auf dem endgültigen Stand.
 F23	Technisch teilweise blockiert	Mauseingabe, Klickkoordinaten, Sichtbarkeit und Teile der Präsentationsbedienung geprüft. Kein physisches unterstütztes Touchgerät oder Apple-Trackpad.
 F24	Teilweise	Funktionierenden echten G6.9-Bestand normal importiert und geöffnet. Defekten Legacy-Favoriten im sichtbaren Produkt nicht absichtlich erzeugt.
-B01	Teilweise	E01-02 gibt Erdkruste als feste äußere Gesteinsschicht an. E03-05 weist auf flüssiges Metall im äußeren Kern hin. Alle Schalenoptionen und Fragen offen.
+B01	Teilweise	Nachprüfung auf Stand 7 mit vier beschrifteten Schalen und eigenständigem stofflichem Strukturmodell. E01-02 gibt Erdkruste als feste äußere Gesteinsschicht an. E03-05 weist auf flüssiges Metall im äußeren Kern hin. Alle Schalenoptionen und Fragen offen.
 B02	Teilweise	E02-04 weist kalten obersten Mantel der starren Platte zu; E02-08 beschreibt beim Abkühlen dickere ozeanische Lithosphäre. Asthenosphäre nicht vertieft.
 B03	Beobachtet im konkreten Weg	E02-13/14 erklären seitliche Relativbewegung und Verbindung zweier versetzter Rücken; San-Andreas-Szene benennt den Parkfield-Abschnitt.
 B04	Beobachtet im konkreten Weg	E03-03 beschreibt Hypozentrum als Beginn des Bruchs, das Epizentrum senkrecht darüber.
 B05	Beobachtet im konkreten Weg	E03-04/05 erklären Schwingungsrichtung und geeignete Medien korrekt, S-Wellen enden am flüssigen äußeren Kern.
-B06	Teilweise	E04-03 erläutert flache bzw. steilere Flanken, E04-01/02 Gang und Mantelkeil. Einzelne Erklärung im abtauchenden Plattenkörper auf Stand 6 nachgebessert und verifiziert; regionaler Japan-Einstieg eingeschränkt.
+B06	Teilweise	E04-03 erläutert flache bzw. steilere Flanken, E04-01/02 Gang und Mantelkeil. Einzelne Erklärung im abtauchenden Plattenkörper auf Stand 6 nachgebessert und verifiziert; regionaler Japan-Einstieg auf Stand 7 als Geländeschnitt, Vulkanbogen und Eruptionsmodell mit Rückwegen geprüft.
 B07	Teilweise	Grundwasserleiter und einzelne Maargruppen/Orte korrekt erklärt, Schnittbecken räumlich erkennbar. Alle Stadien der phreatomagmatischen Explosion einzeln zu prüfen.
 B08	Teilweise	E05-04 und E05-12 erklären langfristig gehemmte Durchmischung, zusätzlich Herkunft/Darstellung gelösten CO₂. Zeitlicher Ausgasungsablauf in jeder Variante offen.
 B09	Teilweise	E05-08 erläutert Einlass von gasreichem Tiefenwasser und Auslass von Wasser und Gas. Selbstverstärkenden Aufstieg im gesamten animierten Ablauf nicht vollständig nachgewiesen.

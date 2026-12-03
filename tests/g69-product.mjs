@@ -44,6 +44,18 @@ export async function geographicProduct(page,out,film){
       await page.waitForFunction(id=>window.geoObservatory().observatory.lessonView===id,cut);await settled();
       await page.locator("#geo-time").fill("0.55");await capture(cut);
       await page.click("#geo-back");await settled();
+      if(id==="maunaloa") {
+        await page.mouse.move(cv.x+cv.width/2,cv.y+cv.height/2);
+        let sawOcean=false;
+        for(let step=0;step<6;step++){
+          await page.mouse.wheel(0,350);await page.waitForTimeout(500);
+          const location=await page.locator("#geo-crumb").innerText();
+          assert.ok(!location.includes("Nordamerika"),"Pazifischer Bildausschnitt: "+location);
+          if(location.includes("Pazifik") && !location.includes("Mauna Loa")) sawOcean=true;
+        }
+        assert.ok(sawOcean,"Beim Herauszoomen fehlt die Orientierung im Pazifik");
+        await capture("Hawaii-im-Pazifik");
+      }
     }
   };
   if(film)movies.push(await screencast(page,out,"G69-Zoom-und-Vulkanschnitt",zoom,{fixedFrame:true,resizeFilm:true}));else await zoom();

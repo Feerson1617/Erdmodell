@@ -29,3 +29,9 @@ Im Subduktionsschnitt erläuterte die abtauchende ozeanische Kruste fälschlich 
 Der Einstieg „Japan · Schichtvulkan“ zeigte im ursprünglichen Produkt einen regionalen Ausschnitt mit Japangraben und Platten. Er öffnet jetzt das bestehende, auf Geländedaten beruhende 20-km-Profil des Zaōzan. Das Modell kennzeichnet die zweifache Reliefüberhöhung sowie den schematischen Gang und die Eruption. Die beiden Anschlüsse öffnen den regionalen Vulkanbogen bzw. die Eruptionsansicht. Beide Rückwege führen zum lokalen Profil. Die Suche nach „Zaōzan · Geländeschnitt“ erreicht dasselbe Profil. Die vier Originalbilder und das Bedienprotokoll stehen unter Bedienpruefung/Japan.
 
 Die unabhängige Prüfsitzung hat den korrigierten Japan-Einstieg auf der Einzeldatei mit SHA-256 `244f1cdcdf00f68537c4f2ee717614e7de021139314944dc65926050caf8b2e1` durch dieselben öffentlich sichtbaren Auswahlmöglichkeiten erneut bedient. Sie bestätigte beide Zielmodelle und die Rückkehr zum Zaōzan.
+
+## Freier Flug und erweiterter Kartenfavorit
+
+Ein eigener Rundgang startete bei der globalen Erde. Mit Ziehen und Mausrad erreichte er Mauna Loa und Zaōzan, ohne einen Ort, Favoriten oder Kamerabefehl im Programm auszuwählen. An beiden Gipfeln ließ sich der zugehörige Geländeschnitt öffnen. Beim Herauszoomen aus Hawaii blieb der freie Globus im Bereich des Archipels, übernahm bei großem Ausschnitt jedoch die Kontinentzuordnung des US-Staatsgebiets. Die überarbeitete Ortsangabe zeigt im weiteren Ausschnitt „Pazifik“. Die Bilder unter Bedienpruefung/Pazifik zeigen denselben Bedienweg vor und nach der Korrektur.
+
+Der gespeicherte Forschungsatlas behielt nach vollständigem Beenden und erneutem Start des Browsers die 2D-Weltkarte, die Grundkarte „Meerestiefe“ und die Auswahl der Datenebenen bei. Anschließend ließen sich die Grundkarte wechseln und der eigens angelegte Favorit löschen. Einstellungen und drei Originalbilder stehen unter Bedienpruefung/Kartenfavorit.

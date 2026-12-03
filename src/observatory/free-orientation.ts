@@ -54,7 +54,10 @@ export class FreeOrientation {
     for(const [place,a,b,dist] of Object.values(viewpoints)){
       if(span<dist*1.8 && Math.hypot(lat-a,(lon-b)*Math.cos(lat*Math.PI/180))*111<dist*.35){name=place;if(place==="Alpen")scale="grenzüberschreitender Gebirgsraum";break;}
     }
-    if (lat>17 && lat<24 && lon>-162 && lon< -153 && span<1800 && !name.includes("Mauna")) name="Pazifik › Hawaii";
+    // The islands belong to the USA. Their country polygon would otherwise
+    // label an ocean-scale view centred on the archipelago as North America.
+    if (lat>17 && lat<24 && lon>-162 && lon< -153 && !name.includes("Mauna"))
+      name = span < 1800 ? "Pazifik › Hawaii" : "Pazifik";
     this.last=name+" · "+scale;
     return this.last;
   }

@@ -1,0 +1,163 @@
+{
+  "evidence": [
+    {
+      "phase": "vor Prozessende",
+      "settings": {
+        "layers": [
+          [
+            "Plattenflächen",
+            true
+          ],
+          [
+            "Grenztypen",
+            true
+          ],
+          [
+            "Relativbewegung",
+            false
+          ],
+          [
+            "GNSS-Vektoren",
+            false
+          ],
+          [
+            "Erdbeben",
+            false
+          ],
+          [
+            "Herdtiefe",
+            false
+          ],
+          [
+            "Magnitudensymbole",
+            false
+          ],
+          [
+            "Vulkanstandorte",
+            false
+          ],
+          [
+            "Hotspotregionen",
+            false
+          ],
+          [
+            "Ozeanische Rücken",
+            false
+          ],
+          [
+            "Subduktionsgrenzen",
+            false
+          ],
+          [
+            "Gebirgs- und Deformationsgürtel",
+            false
+          ],
+          [
+            "Alter des Ozeanbodens",
+            false
+          ],
+          [
+            "Magnetische Anomalie",
+            false
+          ],
+          [
+            "Fossilfundregionen",
+            false
+          ],
+          [
+            "Geologische Entsprechungen",
+            false
+          ],
+          [
+            "Ehemalige Vereisung",
+            false
+          ]
+        ],
+        "projection": "Weltkarte · 2D",
+        "base": "Meerestiefe",
+        "title": "Forschungsatlas der Erde",
+        "depth": "Fachbegriffe"
+      }
+    },
+    {
+      "phase": "nach Neustart, anschließender Kartenwechsel und Löschen",
+      "settings": {
+        "layers": [
+          [
+            "Plattenflächen",
+            true
+          ],
+          [
+            "Grenztypen",
+            true
+          ],
+          [
+            "Relativbewegung",
+            false
+          ],
+          [
+            "GNSS-Vektoren",
+            false
+          ],
+          [
+            "Erdbeben",
+            false
+          ],
+          [
+            "Herdtiefe",
+            false
+          ],
+          [
+            "Magnitudensymbole",
+            false
+          ],
+          [
+            "Vulkanstandorte",
+            false
+          ],
+          [
+            "Hotspotregionen",
+            false
+          ],
+          [
+            "Ozeanische Rücken",
+            false
+          ],
+          [
+            "Subduktionsgrenzen",
+            false
+          ],
+          [
+            "Gebirgs- und Deformationsgürtel",
+            false
+          ],
+          [
+            "Alter des Ozeanbodens",
+            false
+          ],
+          [
+            "Magnetische Anomalie",
+            false
+          ],
+          [
+            "Fossilfundregionen",
+            false
+          ],
+          [
+            "Geologische Entsprechungen",
+            false
+          ],
+          [
+            "Ehemalige Vereisung",
+            false
+          ]
+        ],
+        "projection": "Weltkarte · 2D",
+        "base": "Meerestiefe",
+        "title": "Forschungsatlas der Erde",
+        "depth": "Fachbegriffe"
+      }
+    }
+  ],
+  "issues": []
+}
