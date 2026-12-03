@@ -3,7 +3,7 @@ import {writeFile} from "node:fs/promises";
 import {resolve,join} from "node:path";
 import {pathToFileURL} from "node:url";
 import {chromium} from "playwright";
-import {selectControl} from "./lesson-navigation.mjs";
+import {selectControl,visibleRoutes} from "./lesson-navigation.mjs";
 import {sizes} from "./g651-visual.mjs";
 
 const output=process.argv[2], file=process.argv[3];
@@ -18,11 +18,12 @@ const close=()=>page.keyboard.press("Escape");
 try{
   await page.goto(pathToFileURL(resolve(file)).href);
   await page.waitForFunction(()=>window.geoObservatory?.().ready);
-  const options=await page.locator("#geo-place option").evaluateAll(es=>es.filter(e=>e.value).map(e=>[e.value,e.text]));
+  const options=[...(await visibleRoutes(page)).values()].filter(r=>r.key.startsWith("geo-place/")).map(r=>[r.key.slice(10),r.title]);
   for(const [id,title] of options){
     await open("place",id);await settle();await page.click("#geo-help");
     const help=await page.locator("#content").innerText();
-    assert.match(help,/Was kann ich hier machen/);
+    assert.match(help,/Ziehen|Mausrad|Kartenpunkt|Achsen/);
+    assert.ok(help.includes(await page.locator("#geo-title").innerText()),title);
     places.push({id,title,help});await close();
   }
   for(const [w,h] of sizes){

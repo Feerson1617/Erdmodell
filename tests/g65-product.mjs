@@ -58,7 +58,7 @@ try {
   const page = native ? await app.firstWindow() : await ctx.newPage();
   if (!native)
     await page.goto(
-      pathToFileURL(resolve("artifacts/GeoRisiko-G6.9-Web-Test.html")).href,
+      pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.1-Web-Test.html")).href,
     );
   if (native) {
     assert.match(page.url(), /^georisiko:/);
@@ -106,9 +106,11 @@ try {
   if (group==="all" || group==="geographie") await geographicProduct(page,out,process.env.G65_FILM==="1");
   const targetMinutes=Number(process.env.G68_SOAK_MINUTES||15);
   if (process.argv.includes("--long")) {
-    await app.evaluate(({ BrowserWindow }) =>
-      BrowserWindow.getAllWindows()[0].setContentSize(1366, 768),
-    );
+    const classroomSize=async()=>{
+      if(app) await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1366,768));
+      else await page.setViewportSize({width:1366,height:768});
+    };
+    await classroomSize();
     await page.waitForFunction(
       () => innerWidth === 1366 && innerHeight === 768,
     );
@@ -121,10 +123,7 @@ try {
         (active) => document.body.classList.contains("present") === active,
         active,
       );
-      if (!active)
-        await app.evaluate(({ BrowserWindow }) =>
-          BrowserWindow.getAllWindows()[0].setContentSize(1366, 768),
-        );
+      if (!active) await classroomSize();
     };
     const set = async (k) => {
       const topic =
@@ -198,11 +197,11 @@ try {
       await page.locator("#geo-time").fill("0.63");
       const visible = await geometry(page);
       const idle = await page.evaluate(() => window.geoDeviceProbe(1500));
-      const rss = await app.evaluate(({ app }) =>
+      const rss = app ? await app.evaluate(({ app }) =>
         app
           .getAppMetrics()
           .map((p) => ({ type: p.type, workingKiB: p.memory.workingSetSize })),
-      );
+      ) : null;
       assert.ok(sample.renderedFrames > 5);
       rows.push({
         process: cycle[i % cycle.length],

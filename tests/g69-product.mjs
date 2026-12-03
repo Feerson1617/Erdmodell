@@ -2,11 +2,11 @@ import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {join} from "node:path";
 import {geometry} from "./g651-visual.mjs";
-import {selectControl} from "./lesson-navigation.mjs";
+import {selectControl,visibleRoutes} from "./lesson-navigation.mjs";
 import {screencast} from "./g5-abnahme.mjs";
 
 export async function geographicProduct(page,out,film){
-  const views=[], terms=[], screens=[],movies=[], checked=new Set();
+  const views=[], terms=[], screens=[],movies=[], edges=[];
   const route=(key,v)=>selectControl(page,"#geo-"+key,v);
   let current="";
   const settled=async()=>{
@@ -52,42 +52,52 @@ export async function geographicProduct(page,out,film){
     const tested=[];
     for(const button of await page.locator(id==="inside"?"#pins button:visible":"button.seismic-label:visible").all()){
       const title=await button.getAttribute("data-term") || (await button.innerText()).trim();
-      if(!title || checked.has(title))continue;
-      const reachable=await button.evaluate(b=>{const r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));});
-      if(!reachable)continue;
-      await button.click();
-      const dialog=page.locator("#dialog");
-      if(await dialog.isVisible()){
-        const detail=await page.locator("#content").innerText();
-        assert.ok(detail.length>title.length);tested.push({title,detail});checked.add(title);
-        await page.click("#closeDialog");
-      }
+      assert.ok(title,current+" · Beschriftung ohne Namen");
+      await button.click({timeout:6000});
+      const heading=page.locator("#dialog[open] #dialogTitle");
+      assert.equal(await heading.innerText({timeout:4000}),title);
+      const detail=await page.locator("#content").innerText();
+      assert.ok(detail.replace(title,"").trim().length>12,current+" · "+title);
+      tested.push({title,detail});
+      await page.click("#closeDialog");
     }
     terms.push({id,labels,tested});
+    const variants=await page.locator("#geo-preset:visible option").evaluateAll(es=>es.filter(e=>e.value).map(e=>e.text));
     await page.click("#geo-help");
     const help=await page.locator("#content").innerText();
-    assert.match(help,/Was kann ich hier machen/);views.push({id,help});
+    assert.match(help,/Ziehen|Mausrad|Kartenpunkt|Achsen/);
+    for(const text of variants) assert.ok(help.includes(text),current+" · Hilfe ohne "+text);
+    views.push({id,help});
     if(["inside","seismic-forms","research","seismic-profiles","system"].includes(id))await capture("Hilfe-"+id);
     await page.click("#closeDialog");
   };
-  const topics=await page.locator("#geo-topic option").evaluateAll(es=>es.map(e=>e.value).filter(Boolean));
-  const done=new Set();
-  for(const id of topics){
+  const topics=[...(await visibleRoutes(page)).keys()].filter(k=>k.startsWith("geo-topic/")).map(k=>k.slice(10));
+  for (const id of topics) {
     await visit("topic",id);
     if(id==="inside" || id==="seismic-forms"){
       const label=page.locator(id==="inside"?"#pins button:visible":"button.seismic-label:visible").first();
-      await label.click();assert.ok(await page.locator("#dialog").isVisible());await capture("Begriff-"+id);await page.click("#closeDialog");
+      await label.click();await page.locator("#dialog[open]").waitFor();await capture("Begriff-"+id);await page.click("#closeDialog");
     }
-    if(!id.startsWith("seismic-"))continue;
-    done.add(id.slice(8));
-    const variants=await page.locator("#geo-preset optgroup:first-of-type option").evaluateAll(es=>es.map(e=>e.value).filter(v=>!v.includes(":")));
-    for(const v of variants){
-      if(done.has(v) || topics.includes("seismic-"+v))continue;
-      if(!(await page.locator("#geo-preset option").evaluateAll((options,v)=>options.some(o=>o.value===v),v))){
-        current="topic/"+id;await route("topic",id);await settled();
+    if (!id.startsWith("seismic-")) continue;
+    const origin=await page.locator("#geo-title").innerText();
+    const options=await page.locator("#geo-preset:visible option").evaluateAll(es=>es.filter(o=>o.value).map(o=>({value:o.value,label:o.text})));
+    for (const {value,label} of options) {
+      if(value.startsWith("compare:")) {
+        await route("preset",value);
+        assert.equal(await page.locator(".lake-evidence select").inputValue(),value.slice(8));
+        edges.push({origin,label,value,result:await page.locator(".lake-evidence").innerText()});
+        continue;
       }
-      await visit("preset",v);done.add(v);
+      await route("preset",value);
+      await settled();
+      const result=await page.locator("#geo-title").innerText(),location=await page.locator("#geo-crumb").innerText();
+      assert.ok(result && result!==origin,origin+" → "+label+" blieb in "+result);
+      if(!value.includes(":")) assert.equal(result,label);
+      edges.push({origin,label,value,result,location});
+      await page.click("#geo-back");await settled();
+      assert.equal(await page.locator("#geo-title").innerText(),origin);
     }
+    await writeFile(join(out,"Navigationswege.json"),JSON.stringify(edges,null,2));
   }
   await route("topic","globe");await settled();
   await page.emulateMedia({reducedMotion:null});

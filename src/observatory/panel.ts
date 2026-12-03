@@ -54,12 +54,13 @@ export class Observatory {
   private studio?:TectonicStudio;
   openStudio(state?:Partial<StudioState>){
     this.base(true);this.mode="studio";this.world.nav.enabled=false;this.mark();
-    this.studio=new TectonicStudio(this.world.gl,state,()=>void this.openResearch({flat:true,layers:["bounds","age"],magnitude:6,depth:750}),
+    this.studio=new TectonicStudio(this.world.gl,state,()=>{this.beforePanelNavigation?.();void this.openResearch({flat:true,layers:["bounds","age"],magnitude:6,depth:750});},
       id=>this.visitPlace?.(id), model=>this.visitModel?.(model));
     this.draw();
   }
   study?:Stage;
   lessonView?:string;
+  beforePanelNavigation?: () => void;
   visitStudy?:(view:string,time?:number)=>void;
   async openStudy(id:string,state?:SeismicState,startTime?:number){
     if(!isView(id))return;
@@ -229,7 +230,7 @@ export class Observatory {
     if(this.mode==="map"&&this.research){
       this.research.mount(this.side);
       this.rates.mount(this.side.querySelector(".g-stack")!,this.maps.steps,this.maps.selectedStep);
-      this.action("research-back",()=>void this.openMap("boundaries"));
+      this.action("research-back",()=>{this.beforePanelNavigation?.();void this.openMap("boundaries");});
       return;
     }
     if(this.mode==="map"){
@@ -243,16 +244,16 @@ export class Observatory {
         '<label>Referenzregion<select id="g-launch"><option value="">Region wählen …</option>'+opts(Object.fromEntries(Object.entries(sites).filter(([k])=>k!=="hawaii").map(([k,v])=>[k,v.name])),"")+'</select></label>'+
         button("g-map-overview","Weltübersicht")+item("Woher wissen wir das?","Seismometer zeichnen Erschütterungen auf. Aus vielen Aufzeichnungen bestimmen Forschende Ort und Tiefe. Ein Kartenpunkt allein verrät die Bruchrichtung nicht. Ort, Zeit und Stärke eines künftigen Bebens lassen sich nicht exakt vorhersagen.")+back+'</div>';
       if(this.mapPurpose==="boundaries"){
-        const open=document.createElement("button");open.id="research-open";open.textContent="Forschungsatlas öffnen";open.onclick=()=>void this.openResearch();
+        const open=document.createElement("button");open.id="research-open";open.textContent="Forschungsatlas öffnen";open.onclick=()=>{this.beforePanelNavigation?.();void this.openResearch();};
         this.side.querySelector("h1")?.after(open);
       }
       this.change("g-quakes",()=>{m.events.visible=!m.events.visible;m.event=undefined;this.draw();});this.change("g-lines",()=>{m.boundaries.visible=!m.boundaries.visible;m.selectStep(undefined);this.draw();});
-      this.change("g-depth",()=>{m.depth=!m.depth;m.recolor();this.draw();});this.change("g-launch",v=>{if(v)void this.openRegion(reference(v as Site,"earthquake"));});
+      this.change("g-depth",()=>{m.depth=!m.depth;m.recolor();this.draw();});this.change("g-launch",v=>{if(v){this.beforePanelNavigation?.();void this.openRegion(reference(v as Site,"earthquake"));}});
       this.change("g-example",id=>{const st=m.steps[Number(id)-1];if(!st)return;this.maps.selectStep(undefined);
         this.world.nav.fly({...center(st),d:4100,tilt:0,bearing:0},true);this.draw();});
       this.action("quake-general",()=>this.visitStudy?.("strike"));
       this.action("g-map-overview",()=>this.world.nav.fly({lat:12,lon:-146,d:15300,tilt:0,bearing:0},true));
-      if(s){this.action("g-quake-explain",()=>this.openBoundary(s));this.action("g-segment",()=>this.openBoundary(s,"process"));this.action("g-segment-volcano",()=>this.openBoundary(s,"volcano"));}
+      if(s){this.action("g-quake-explain",()=>{this.beforePanelNavigation?.();this.openBoundary(s);});this.action("g-segment",()=>{this.beforePanelNavigation?.();this.openBoundary(s,"process");});this.action("g-segment-volcano",()=>{this.beforePanelNavigation?.();this.openBoundary(s,"volcano");});}
     }else if(this.mode==="regional"&&this.region){
       const r=this.region,sp=r.spec;
       this.side.innerHTML='<p class="g-kicker">'+(sp.site?topicNames[sp.theme]:sp.theme==='forces'||sp.theme==='lithosphere'?'Schematisch vergrößerter Schnitt':'Vereinfachtes Modell dieser Grenzart')+'</p><h1>'+sp.name+'</h1>'+learningFields+'<div id="g-object" aria-live="polite"></div><div class="g-stack">'+(sp.site?selectRegions(sp.theme,sp.site):'')+
@@ -273,13 +274,13 @@ export class Observatory {
         const link=document.createElement("button");link.id="g-local-process";
         link.textContent=sp.site==="japan"?"Zum regionalen Wasser- und Küstenmodell":sp.theme==="volcano"?"Zum regionalen Vulkan":"Zum regionalen Prozess";
         $("g-object").before(link);link.onclick=async()=>{
-          if(sp.site==="japan"&&sp.theme!=="earthquake"){await this.openRegion(reference("japan","earthquake"));this.region?.cameraView("water");}
+          if(sp.site==="japan"&&sp.theme!=="earthquake"){this.beforePanelNavigation?.();await this.openRegion(reference("japan","earthquake"));this.region?.cameraView("water");}
           else r.cameraView(sp.site==="japan"?"water":sp.theme==="volcano"?"vent":"cut");this.draw();
         };
         if(r.localStill)for(const id of ["g-play","g-step","g-progress","g-reset","g-before","g-after","g-stage"]){const el=$(id) as HTMLButtonElement|null;if(el)el.disabled=true;}
       }
       if(sp.geology&&sp.geology.id===this.returnPairId&&this.returnPair){const back=document.createElement("button");back.id="g-return-pair";back.textContent="Zurück zum Grenzvergleich";this.side.querySelector("h1")?.after(back);back.onclick=this.returnPair;}
-      this.change("g-site",v=>{if(v)void this.openRegion(reference(v as Site,sp.theme));});
+      this.change("g-site",v=>{if(v){this.beforePanelNavigation?.();void this.openRegion(reference(v as Site,sp.theme));}});
       this.action("g-cut",()=>{r.reframe(!r.cut);this.draw();});this.action("g-play",()=>{if(r.progress>=1)r.progress=0;r.playing=!r.playing;});
       this.action("g-step",()=>r.step());this.action("g-reset",()=>{r.progress=0;r.playing=false;});
       if($("g-progress"))$<HTMLInputElement>("g-progress").oninput=e=>{r.playing=false;r.progress=Number((e.target as HTMLInputElement).value);};
@@ -289,7 +290,7 @@ export class Observatory {
         next.comparison={...sp,comparison:undefined};void this.switchEvent(r,next,r.view);
 
       });this.change("g-facies",()=>{r.facies=!r.facies;});this.change("g-names",()=>{r.names=!r.names;});this.change("g-more-labels",()=>{r.moreNames=!r.moreNames;});
-      this.change("g-phases",()=>{r.phasesShown=!r.phasesShown;this.draw();});this.change("g-slow",()=>{r.slow=!r.slow;});this.change("g-stress",()=>{r.stress=!r.stress;});this.action("g-map",()=>void this.openMap());this.bindExtra(r);
+      this.change("g-phases",()=>{r.phasesShown=!r.phasesShown;this.draw();});this.change("g-slow",()=>{r.slow=!r.slow;});this.change("g-stress",()=>{r.stress=!r.stress;});this.action("g-map",()=>{this.beforePanelNavigation?.();void this.openMap();});this.bindExtra(r);
     }else this.drawTime();
     if(this.mode==="regional" || this.mode==="time"){
       const focus=document.createElement("button");
@@ -303,7 +304,7 @@ export class Observatory {
       showMode();
       this.side.querySelector("h1")?.after(focus);
     }
-    this.action("g-world",()=>this.navigateBase("globe"));if(this.message){const p=document.createElement("p");p.textContent=this.message;this.side.append(p);}
+    this.action("g-world",()=>{this.beforePanelNavigation?.();this.navigateBase("globe");});if(this.message){const p=document.createElement("p");p.textContent=this.message;this.side.append(p);}
   }
   returnPairId?:number;
   returnPair?:()=>void;
@@ -456,7 +457,7 @@ export class Observatory {
     this.change("g-relief-only",()=>{r.reliefOnly=!r.reliefOnly;});
     if(r.spec.theme==="forces")for(let i=0;i<5;i++)this.change("force-"+i,()=>{r.forceLayers=(r.forceLayers??31)^(1<<i);});
     this.change("g-eruption",v=>{r.eruption=v;if(r.localActive){if(r.localStill)r.playing=false;this.draw();}});this.change("g-soil",v=>{r.soil=v;});
-    this.change("g-risk-kind",v=>{const next:RegionSpec=v==="coast"?{name:"Küstenraum · Modell",lat:38,lon:142,strike:0,process:"subduction",theme:"risk",coastLesson:true}:reference("san","risk");void this.openRegion(next);});
+    this.change("g-risk-kind",v=>{const next:RegionSpec=v==="coast"?{name:"Küstenraum · Modell",lat:38,lon:142,strike:0,process:"subduction",theme:"risk",coastLesson:true}:reference("san","risk");this.beforePanelNavigation?.();void this.openRegion(next);});
     if($("g-relocate")&&!r.spec.coastLesson)$("g-relocate").closest("label")!.hidden=true;
     this.change("g-view",v=>{
       if(v==="coast"&&!r.spec.coastLesson){void this.switchEvent(r,{name:"Küstenwirkung · schematisches Profil",lat:38,lon:142,strike:0,process:"subduction",theme:"earthquake",coastLesson:true,event:"uplift"},"coast");return;}
@@ -474,8 +475,8 @@ export class Observatory {
 
     this.change("g-route",()=>{r.safeRoute=!r.safeRoute;});this.change("g-warning",()=>{r.warning=!r.warning;});this.change("g-relocate",()=>{r.relocate=!r.relocate;});
     this.change("g-exposure",v=>{r.exposure=v;});this.change("g-protect",()=>{r.protection=!r.protection;});
-    this.action("g-quake-from-process",()=>void this.openRegion({...r.spec,theme:"earthquake"}));
-    this.action("g-risk",()=>void this.openRegion({...r.spec,theme:"risk"}));
+    this.action("g-quake-from-process",()=>{this.beforePanelNavigation?.();void this.openRegion({...r.spec,theme:"earthquake"});});
+    this.action("g-risk",()=>{this.beforePanelNavigation?.();void this.openRegion({...r.spec,theme:"risk"});});
   }
   private pickRegion(x:number,y:number){
     const r=this.region;if(!r?.ready)return;
@@ -484,9 +485,15 @@ export class Observatory {
 
   }
   private timeline?:TimeGlobe;
-  openTime(){
+  openTime(evidence?: "fossil" | "margin"){
     this.base();this.mode="time";this.timeline=new TimeGlobe();this.mark();
-    this.focusTime();this.draw();
+    this.focusTime();
+    if (evidence) {
+      this.timeline.layer = evidence;
+      const point = this.timeline.evidenceCentre();
+      if (point) this.world.nav.fly({...point,d:16700,tilt:0,bearing:0},true);
+    }
+    this.draw();
   }
   private pickTime(x:number,y:number){
     const b=$("earth").getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((x-b.x)/b.width*2-1,1-(y-b.y)/b.height*2),this.world.nav.camera);
@@ -546,9 +553,9 @@ export class Observatory {
     const text:Record<string,string>={ice:"Eiszeitliche Ablagerungen im Paraná-, Karoo- und Talchir-Becken zeugen von der spätpaläozoischen Vereisung Gondwanas. Beckenmarker, keine Eisgrenzen. Die Vereisung liegt vor dem ältesten Zeitschnitt.",margin:"Die Ränder Südamerikas und Afrikas liegen in der Rekonstruktion näher beieinander. Auch überflutete Teile gehören zum Kontinent.",fossil:"Reste des Süßwasserreptils Mesosaurus finden sich im Paraná- und im Karoo-Becken. Die Punkte markieren Fundregionen. Die Tiere lebten vor der hier gezeigten Zeit.",rock:"In den Appalachen und im kaledonischen Gebirgsgürtel finden sich Spuren einer gemeinsamen alten Gebirgsbildung. Die Punkte markieren Untersuchungsregionen.",india:"Indien wandert im Modell nach Norden.",australia:"Australien trennt sich von der Antarktis."};
     this.change("g-evidence-kind",v=>{t.layer=v;if(t.year>0)t.setYear(0);const point=t.evidenceCentre();if(point)this.world.nav.fly({...point,d:16700,tilt:0,bearing:0},true);$("g-evidence-info").textContent=text[v]||"";$("g-evidence-name").textContent="";});
     $("g-evidence-info").textContent=text[t.layer]||"";
-    this.action("g-magnet",()=>void this.openRegion(reference("island","magnet")));this.action("g-real-events",()=>void this.openMap());
-    this.action("g-evidence-atlas",()=>void this.openResearch({layers:["age","bounds","gnss"],flat:false,magnitude:6,depth:750}));
-    this.action("g-motion",()=>this.navigateBase("plates"));this.action("g-to-atlas",()=>this.navigateBase("plates"));
+    this.action("g-magnet",()=>{this.beforePanelNavigation?.();void this.openRegion(reference("island","magnet"));});this.action("g-real-events",()=>{this.beforePanelNavigation?.();void this.openMap();});
+    this.action("g-evidence-atlas",()=>{this.beforePanelNavigation?.();void this.openResearch({layers:["age","bounds","gnss"],flat:false,magnitude:6,depth:750});});
+    this.action("g-motion",()=>{this.beforePanelNavigation?.();this.navigateBase("plates");});this.action("g-to-atlas",()=>{this.beforePanelNavigation?.();this.navigateBase("plates");});
     if(!$("g-split-caption")){const el=document.createElement("div");el.id="g-split-caption";$("earth").parentElement!.append(el);}
   }
   private frameTime(dt:number){

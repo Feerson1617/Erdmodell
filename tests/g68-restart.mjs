@@ -11,10 +11,11 @@ const native = process.argv.includes("--installed"),
 await mkdir(out, { recursive: true });
 const profile = await mkdtemp(join(tmpdir(), "georisiko-neustart-"));
 const file = pathToFileURL(
-  resolve("artifacts/GeoRisiko-G6.9-Web-Test.html"),
+  resolve("artifacts/GeoRisiko-G6.9.1-Web-Test.html"),
 ).href;
 const savedName = "G6.8.1 Wassersäule";
 let first, restored, mask;
+const geographicFavorites=[];
 for (let i = 0; i < 2; i++) {
   const app = native
     ? await _electron.launch({
@@ -38,6 +39,44 @@ for (let i = 0; i < 2; i++) {
     const page = app ? await app.firstWindow() : ctx.pages()[0];
     if (!app) await page.goto(file);
     await page.waitForFunction(() => window.geoObservatory?.().ready);
+    const followups = [
+      ["maunaloa","Mauna Loa","Schnitt öffnen","Geländeschnitt"],
+      ["zaozan","Zaōzan","Schnitt öffnen","Geländeschnitt"],
+      ["globe-ulmen","Ulmener Maar","Ulmener Maar","Ulmener Maar"],
+      ["globe-nyos","Nyos","Nyos-See","Nyos"],
+    ];
+    const settled = () => page.waitForFunction(()=>document.querySelector("#geo-crumb")?.dataset.settled==="true");
+    for (const [id,label,action,destination] of followups) {
+      if (!i) {
+        await selectControl(page,"#geo-place",id);
+        await settled();
+      } else {
+        await page.click("#saved-views");
+        await page.getByRole("listbox").selectOption({label:"Prüfung "+id});
+        await page.click("#view-apply");
+        await settled();
+      }
+      const location=await page.locator("#geo-crumb").innerText();
+      assert.ok(location.includes(label),id+" · "+location);
+      await page.getByRole("button",{name:action,exact:true}).waitFor();
+      await page.screenshot({path:join(out,"G691-"+(i?"Neustart-":"Speichern-")+id+".jpg"),quality:84});
+      if (!i) {
+        await page.click("#saved-views");
+        await page.fill("#view-name","Prüfung "+id);
+        await page.click("#view-save");
+        assert.match(await page.locator(".classroom-views [role=status]").innerText(),/gespeichert/);
+        await page.click("#view-close");
+      } else {
+        await page.getByRole("button",{name:action,exact:true}).click();
+        await settled();
+        const result=await page.locator("#geo-crumb").innerText()+" "+await page.locator("#geo-title").innerText();
+        assert.ok(result.includes(destination),action+" → "+result);
+        geographicFavorites.push({id,label,location,action,result});
+        await page.click("#geo-back");
+        await settled();
+        await page.getByRole("button",{name:action,exact:true}).waitFor();
+      }
+    }
     if (!i) {
       await selectControl(page, "#geo-topic", "seismic-waterColumn");
       await page.waitForFunction(
@@ -77,5 +116,5 @@ for (let i = 0; i < 2; i++) {
 }
 await writeFile(
   join(out, "Neustart.json"),
-  JSON.stringify({ native, first, restored, mask }, null, 2),
+  JSON.stringify({ native, first, restored, mask,geographicFavorites }, null, 2),
 );
