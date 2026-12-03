@@ -24,15 +24,14 @@ async function openTools(){
  const tools=page.locator("#geo-tools");
  if(!await tools.isVisible())return false;
  if(await tools.getAttribute("aria-expanded")!=="true")await tools.click();
- for(const entry of await page.locator("#sidebar details > summary").all())
-   if(await entry.isVisible() && !await entry.evaluate(el=>el.parentElement.open)) await entry.click();
  return true;
 }
 async function options(){
- return page.locator("#sidebar :is(button,input,select):visible").evaluateAll(nodes=>nodes.filter(el=>!el.disabled).flatMap(el=>{
+ return page.locator("#sidebar :is(button,input,select,summary):visible").evaluateAll(nodes=>nodes.filter(el=>!el.disabled).flatMap(el=>{
    const name=el.getAttribute("aria-label")||el.labels?.[0]?.firstChild?.textContent?.trim()||el.textContent.trim();
    // An index disambiguates the few contextual buttons without an HTML id.
    const descriptor={id:el.id,label:name,tag:el.tagName,index:nodes.indexOf(el)};
+   if(el.tagName==="SUMMARY")return [{...descriptor,kind:"click"}];
    if(el.tagName==="SELECT")return Array.from(el.options).filter(o=>o.value&&!o.disabled).map(o=>({...descriptor,kind:"select",value:o.value,choice:o.text}));
    if(el.type==="range")return [{...descriptor,kind:"range",value:(+el.min+.71*(+el.max-+el.min)).toString()}];
    if(el.tagName==="BUTTON" || ["checkbox","radio"].includes(el.type))return [{...descriptor,kind:"click"}];
@@ -40,9 +39,9 @@ async function options(){
  }));
 }
 async function perform(action){
- const target=action.id?page.locator('[id='+JSON.stringify(action.id)+']'):page.locator("#sidebar :is(button,input,select):visible").nth(action.index);
+ const target=action.id?page.locator('[id='+JSON.stringify(action.id)+']'):page.locator("#sidebar :is(button,input,select,summary):visible").nth(action.index);
  if(!await target.isVisible())throw Error("Ziel im protokollierten Kontext nicht sichtbar");
- if(!action.id && action.tag==="BUTTON" && (await target.innerText()).trim()!==action.label)
+ if(!action.id && ["BUTTON","SUMMARY"].includes(action.tag) && (await target.innerText()).trim()!==action.label)
    throw Error("Kontextbezogene Schaltfläche beim erneuten Aufrufen verschoben");
  if(action.kind==="select")await target.selectOption(action.value);
  else if(action.kind==="range")await target.fill(action.value);

@@ -78,8 +78,6 @@ export async function geographicProduct(page,out,film){
       tested.push({title,detail});
       await page.click("#closeDialog");
     }
-    const tools=await toolInventory(page);
-    terms.push({id,labels,tested,tools});
     const variants=await page.locator("#geo-preset:visible option").evaluateAll(es=>es.filter(e=>e.value).map(e=>e.text));
     await page.click("#geo-help");
     const help=await page.locator("#content").innerText();
@@ -88,6 +86,11 @@ export async function geographicProduct(page,out,film){
     views.push({id,help,title:await page.locator("#geo-title").textContent(),location:await page.locator("#geo-crumb").textContent()});
     if(["inside","seismic-forms","research","seismic-profiles","system"].includes(id))await capture("Hilfe-"+id);
     await page.click("#closeDialog");
+    const tools=await toolInventory(page);
+    terms.push({id,labels,tested,tools});
+    // Inspecting all panels includes opening a GNSS station or selecting evidence.
+    // Re-enter through the public chooser before testing the original lesson.
+    if(tools.length){await route(key,id);await settled();}
   };
   const topics=[...(await visibleRoutes(page)).keys()].filter(k=>k.startsWith("geo-topic/")).map(k=>k.slice(10));
   for (const id of topics) {
