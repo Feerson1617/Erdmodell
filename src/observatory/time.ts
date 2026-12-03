@@ -35,8 +35,9 @@ export class TimeGlobe {
   get ready(){return Boolean(this.displayed[0] && this.displayed[0]===this.channels[0] && (this.model==="past"?this.reconstruction.ready:this.models) && (!this.compare || (this.displayed[1] && this.displayed[1]===this.channels[1])));}
   reconstruction=new Reconstructions(this.primary.material.uniforms);
   gnss="";tracking="";trail=false;follow=false;showBoundaries=false;comparison:Scenario="novo";
+  readonly evidenceReady: Promise<void>;
   constructor(){this.primary.scene.add(this.markers,this.reconstruction.land,this.reconstruction.track,this.reconstruction.lines[0]);this.other.scene.add(this.reconstruction.lines[1]);
-    void this.reconstruction.load().catch(()=>{if(!this.disposed)this.error="Die Kontinentalblöcke konnten nicht geladen werden. Die Karte zeigt den berechneten Zeitschnitt.";});void fetch(localAsset("data/g5/evidence.json")).then(r=>r.json()).then(data=>{this.evidence=data;this.previousMarks="";}).catch(()=>{this.error="Belegorte konnten nicht geladen werden.";});}
+    void this.reconstruction.load().catch(()=>{if(!this.disposed)this.error="Die Kontinentalblöcke konnten nicht geladen werden. Die Karte zeigt den berechneten Zeitschnitt.";});this.evidenceReady=fetch(localAsset("data/g5/evidence.json")).then(r=>r.json()).then(data=>{this.evidence=data;this.previousMarks="";}).catch(()=>{this.error="Belegorte konnten nicht geladen werden.";});}
   overview=true;
   readonly splitCameras=[new T.PerspectiveCamera(),new T.PerspectiveCamera()];
   private centres:T.Vector3[]=[];private weights:number[]=[];private codes:number[]=[];

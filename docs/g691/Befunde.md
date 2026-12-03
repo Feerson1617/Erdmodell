@@ -1,0 +1,15 @@
+# G6.9.1 · Ausgangsbefunde und Nachprüfung
+
+| Ausgangsstand und Erwartung | Ergebnis der realen Bedienung | Nachprüfung |
+|---|---|---|
+| G6.9, Mauna Loa speichern und nach Neustart den Schnitt öffnen | Das Gelände blieb erhalten, „Schnitt öffnen“ verschwand, die Ortsangabe sprang nach Nordamerika. | Wiederherstellung und anschließender Geländeschnitt an beiden Vulkanen. Ulmen und Nyos behalten die Verortung und den Zugang zum örtlichen Modell. |
+| G6.9, vom Vulkanvergleich nach Hawaii auf der Erde | Statt der Globusposition öffnete sich die separate regionale Vulkanlandschaft. | Globusposition im Pazifik, Geländeschnitt und Rückweg bedient. Aus dem größeren Ausschnitt mit dem Mausrad wieder hineingezoomt und den Schnitt geöffnet. |
+| G6.9, Bezeichnungen und Auswahl in Parkfield | Hawaii und japanischer Vulkanismus standen bei den Varianten des Erdbebens. Die Hilfe schnitt die Liste nach drei Einträgen ab. | Parkfield bietet seine Erdbebenphasen und die ausdrücklich benannte Bruchmodell-Verknüpfung. Die Hilfe enthält auch die Wellenfronten. |
+| G6.9, Gasinventar suchen | Kein Treffer. | Direkter Einstieg in das historische Messdiagramm mit Jahresachse und Milliarden Mol CO₂. Der Wechsel zu den Tiefenprofilen führt in eine andere Messdarstellung. |
+| Erster Kandidat, Hilfe ohne Ort | Die Hilfe nannte ausgeblendete Werkzeuge. Im historischen Messdiagramm erschien ein leeres Werkzeugmenü mit einer unpassenden Aussage zur Bewegung. | Unabhängig in Arbeits- und Präsentationsansicht nachgeprüft, Hilfe und Diagramm korrigiert. |
+| Erster Kandidat, Magnetstreifen aus der Fossilansicht aufrufen und zurückgehen | „Zurück“ übersprang die Kontinentaldrift und sprang zum vorher besuchten Nyos-Diagramm. | Unabhängige Nachprüfung bestätigt die Rückkehr zur Rekonstruktion samt gewähltem Fossilbeleg. |
+| Zweiter Kandidat, Fossilfundstellen suchen | Die Rekonstruktion öffnete, aber die beiden Fundstellen lagen am Bildrand. | Direktaufruf wartet auf die Belegdaten. Paranábecken und Karoo-Becken sind im Zentrum beschriftet. Das geöffnete Werkzeug zeigt die zeitliche Einordnung. Unabhängig visuell gegengeprüft. |
+
+Die Originalbilder des ausgelieferten G6.9 stehen in Ausgangsstand. Bedienpruefung enthält einen zusammenhängenden Rundgang mit zehn Originalbildern. Fremdpruefung enthält getrennt entstandene Soll-Erwartungen, Suchergebnisse, echte Neustarts und unabhängige Bildbelege. Der G6.9-Favorit wurde vor dem Wechsel der Einzeldatei angelegt und im gleichen Browserprofil mit G6.9.1 erneut bedient.
+
+Quellcode- und automatisierte Logikprüfung decken sich nur teilweise mit einer Bedienprüfung. Die aufgezeichneten Interaktionen, Bildvergleiche und fachlichen Einzelurteile haben jeweils ihren eigenen Geltungsbereich. Eine sichtbare Schaltfläche im Inventar allein belegt ihre Funktion nicht. Offene Wege sind getrennt zu kennzeichnen. Die physische M1- und Smartboard-Prüfung entfällt auf ausdrücklichen Wunsch. Die praktischen Eigenschaften dieser Geräte einschließlich echter Touchbedienung und Lesbarkeit aus dem Sitzabstand bleiben unbewertet.

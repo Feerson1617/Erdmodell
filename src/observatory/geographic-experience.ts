@@ -46,7 +46,7 @@ type Location = {
   mode: World["mode"];
   depth: string;
   reveals: ReturnType<typeof disclosure>;
-  panel?: {open:boolean; details:string[]};
+  panel?: {open:boolean; details:string[]; scroll?:number};
   restoreBase?: (current: () => boolean) => Promise<void>;
 };
 const el = <E extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as E;
@@ -535,6 +535,14 @@ export class GeographicExperience {
     if(study&&id==="maar"&&study.time>=.19&&study.time<.55)return ["contactDetail","Kontakt vergrößern"];
     return id?connections[id]:undefined;
   }
+  revealTool(id:string) {
+    if(this.depth==="observe" || this.presentation) return false;
+    const target=document.getElementById(id);
+    if(!target) return false;
+    this.drawer(true);
+    target.scrollIntoView({block:"start"});
+    return true;
+  }
   private drawer(open: boolean) {
     document.body.classList.toggle("geo-tools-open", open);
     el("geo-tools").setAttribute("aria-expanded", String(open));
@@ -560,7 +568,7 @@ export class GeographicExperience {
     return () => this.epoch === epoch;
   }
   capture() {
-    const panel={open:document.body.classList.contains("geo-tools-open"),details:[...el("sidebar").querySelectorAll<HTMLDetailsElement>("details[open][id]")].map(node=>node.id)};
+    const panel={scroll:el("sidebar").scrollTop,open:document.body.classList.contains("geo-tools-open"),details:[...el("sidebar").querySelectorAll<HTMLDetailsElement>("details[open][id]")].map(node=>node.id)};
     return { panel, focus: { ...this.focus }, depth: this.neutral ? "neutral" : this.depth };
   }
   private restorePanel(panel?: Location["panel"]) {
@@ -568,6 +576,7 @@ export class GeographicExperience {
     this.drawer(true);
     for(const node of el("sidebar").querySelectorAll<HTMLDetailsElement>("details[id]"))
       node.open=Array.isArray(panel.details) && panel.details.includes(node.id);
+    if(Number.isFinite(panel.scroll)) el("sidebar").scrollTop=panel.scroll!;
   }
   restore(saved?: { focus?: MapFocus; depth?: string; panel?: Location["panel"] }) {
     this.invalidate();
@@ -790,10 +799,13 @@ export class GeographicExperience {
       await this.obs.openResearch();
       if (epoch === this.epoch && !this.presentation) this.drawer(true);
     } else if (value === "wegener" || value === "fossil") {
-      this.obs.openTime(value === "fossil" ? "fossil" : "margin");
+      await this.obs.openEvidence(value === "fossil" ? "fossil" : "margin");
+      if(epoch!==this.epoch) return;
       if (this.depth !== "observe") {
         this.drawer(true);
-        el<HTMLDetailsElement>("g-evidence").open = true;
+        const evidence=el<HTMLDetailsElement>("g-evidence");
+        evidence.open = true;
+        evidence.scrollIntoView({block:"start"});
       }
     } else if (value === "events") await this.obs.openMap();
     else if (value === "past" || value === "future") {

@@ -37,6 +37,7 @@ jobs:
             test-results/mac/installation.log
             test-results/mac/SHA256.txt
             test-results/G65/**/*.json
+            test-results/G65/**/*.jsonl
             test-results/G65/**/*.jpg
             !test-results/G65/App/Profil/**
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

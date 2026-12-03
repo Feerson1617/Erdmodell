@@ -336,7 +336,7 @@ body.geo-experience.geo-tools-open:not(.observing) #desk #sidebar:not([hidden]) 
   max-width: 190px;
 }
 .geo-experience #geo-dock select#geo-info {
-  width: clamp(96px, 8vw, 135px);
+  width:auto;max-width:none;
 }
 .geo-experience .geo-selector select {
   min-width: 0;

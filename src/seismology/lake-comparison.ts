@@ -65,7 +65,7 @@ export function compareBasins(s: Stage) {
       0xffda93,
       "Maximale Tiefe",
     );
-    s.label(vec(cx, surface + 0.04, 0.03), name, d.depth + " m");
+    s.label(vec(cx, surface + 0.04, 0.03), name, d.depth+" m", undefined, "Die größte dargestellte Wassertiefe beträgt "+d.depth+" m. Beide idealisierten Seebecken haben denselben Maßstab.");
   }
   const x = 5.16;
   s.line(

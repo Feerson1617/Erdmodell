@@ -3,6 +3,7 @@ import { studyIds, titleFor } from "../seismology/catalog";
 export type MenuTarget = {kind: "topic"; id: string} | {kind: "place"; id: string};
 type Route = MenuTarget & { title: string; group: string; keywords?: string; detail?: boolean };
 const aliases: Record<string,string> = {
+  "seismic-forms":"Schildvulkan Schichtvulkan Vulkanformen vergleichen",
   inside:"Erdkruste Erdmantel Erdkern Erdschalen Schalenmodell", past:"Kontinentalverschiebung",
   "seismic-inventory":"Gasvorrat Gasinventar Kohlendioxid historischer Gesamtvorrat CO2",
   "seismic-profiles":"historische Tiefenprofile Kohlendioxid Messdaten CO2",
@@ -46,12 +47,14 @@ export function termInfo(name: string, detail: string) {
 
   if(source && !dialog.contains(source)) {
     const rect=source.getBoundingClientRect();
+    dialog.style.right=dialog.style.bottom="auto";
     dialog.style.left=Math.max(8,Math.min(innerWidth-dialog.offsetWidth-8,rect.left))+"px";
     dialog.style.top=(rect.bottom+dialog.offsetHeight<innerHeight-8 ? rect.bottom+6 : Math.max(8,rect.top-dialog.offsetHeight-6))+"px";
   }
   dialog.addEventListener("close",()=>{
     dialog.classList.remove("term-reading");
     dialog.style.removeProperty("top");dialog.style.removeProperty("left");
+    dialog.style.removeProperty("right");dialog.style.removeProperty("bottom");
   },{once:true});
 }
 export function explorationMenu(host: HTMLElement, topics: HTMLSelectElement, places: HTMLSelectElement, visit: (target: MenuTarget) => void, help: () => string[]) {

@@ -1,3 +1,4 @@
+import {recordClassroomActions} from "./g691-controls.mjs";
 import {geographicProduct} from "./g69-product.mjs";
 import {selectControl} from "./lesson-navigation.mjs";
 import {focusProduct} from "./g682-product.mjs";
@@ -40,6 +41,7 @@ const app = native
     })
   : null;
 const browser = native ? null : await chromium.launch(launch);
+let flushActions;
 try {
   const ctx = native
     ? app.context()
@@ -69,6 +71,7 @@ try {
   await page.waitForFunction(() => window.geoObservatory?.().ready, null, {
     timeout: 65000,
   });
+  flushActions=await recordClassroomActions(page,out);
   const meta = {
     commit:
       process.env.TEST_COMMIT ||
@@ -235,6 +238,7 @@ try {
   meta.viewport = await metrics(page);
   await writeFile(join(out, "Produkt.json"), JSON.stringify(meta, null, 2));
 } finally {
+  await flushActions?.();
   await app?.close();
   await browser?.close();
 }

@@ -1,3 +1,5 @@
+import {termInfo} from "./observatory/exploration-menu";
+import {names as plateNames} from "./tectonics/atlas";
 import {nyosLabels} from "./nyos/labels";
 import {beginCandidates,allowsLabel,claimObject} from "./observatory/reveal";
 import {installProfiles} from "./observatory/graphics";
@@ -119,7 +121,7 @@ const shellPins = new AnnotationLayer($("pins"),showDefinition);
 const tectonicPins = new AnnotationLayer($("platePins"), item => {
   if (world.processSite) showDefinition(item);
   else if(world.mosaic?.pair)world.selectPairBody(item.id);
-  else {world.inspectPlate(item.id);renderSide();}
+  else {world.inspectPlate(item.id);world.onPlateReading?.(item.id);}
 });
 function warn(s: string) {
   alertText = s;
@@ -203,15 +205,15 @@ function renderSide() {
     if($("pair-process"))$("pair-process").onclick=()=>{
       const m=world.mosaic!,step=m.pair!.step,pose={...world.nav.pose},time=m.progress,arrows=m.pair!.vectors.visible;
       observatory.returnPairId=step[0];observatory.returnPair=()=>{navigate("plates");world.comparePlates(false,step[0]);m.progress=time;m.pair!.setTime(time);m.pair!.vectors.visible=arrows;world.nav.fly(pose,true);renderSide();};
-      void observatory.openBoundary(step,"process");
+      void observatory.fromPanel(()=>observatory.openBoundary(step,"process"));
     };
-    if($("pair-forces"))$("pair-forces").onclick=()=>observatory.openConcept("forces");
-    $("g-forces").onclick=()=>observatory.openConcept("forces");
-    $("g-studio").onclick=()=>observatory.openStudio();
-    $("g-atlas").onclick=()=>void observatory.openResearch();
-    $("g-time").onclick=()=>observatory.openTime();
-    $("g-boundaries").onclick=()=>void observatory.openMap("boundaries");
-    if($("g-selected"))$("g-selected").onclick=()=>observatory.openBoundary(world.selectedBoundary!.step);
+    if($("pair-forces"))$("pair-forces").onclick=()=>observatory.fromPanel(()=>observatory.openConcept("forces"));
+    $("g-forces").onclick=()=>observatory.fromPanel(()=>observatory.openConcept("forces"));
+    $("g-studio").onclick=()=>observatory.fromPanel(()=>observatory.openStudio());
+    $("g-atlas").onclick=()=>observatory.fromPanel(()=>observatory.openResearch());
+    $("g-time").onclick=()=>observatory.fromPanel(()=>observatory.openTime());
+    $("g-boundaries").onclick=()=>observatory.fromPanel(()=>observatory.openMap("boundaries"));
+    if($("g-selected"))$("g-selected").onclick=()=>observatory.fromPanel(()=>observatory.openBoundary(world.selectedBoundary!.step));
   }
   $("nyosPin").hidden = true;
   $("nyosRelief").hidden = true;
@@ -225,7 +227,7 @@ function renderSide() {
     const r = world.region;
     side.innerHTML = `<h1>Orte</h1><label class="siteSelect">Ort wählen <select id="siteSelect">${siteCatalog.map((site) => `<option value="${site.id}" ${site.id === r.id ? "selected" : ""}>${site.name}</option>`).join("")}</select></label><div class="siteActions"><button id="overview" class="action secondary">${icon("compass")} Inselübersicht</button><button id="nearby" class="action secondary">${icon("map-pin")} Nahansicht</button></div><button id="siteInfo" class="action primary">${icon("info")} Ort und Quellen</button><button id="return" class="action secondary">${icon("globe-2")} Zur globalen Ansicht</button>`;
     $<HTMLSelectElement>("siteSelect").onchange = (e) => {
-      world.visit((e.target as HTMLSelectElement).value);
+      observatory.fromPanel(()=>world.visit((e.target as HTMLSelectElement).value));
       renderSide();
       ($("siteSelect") || $("tectonicSite") || $("nyos-near"))?.focus();
     };
@@ -235,9 +237,9 @@ function renderSide() {
   if (mode === "inside") {
     const optionsOpen = !!side.querySelector("#shellOptions[open]");
     side.innerHTML = renderShellControls();
-    const classification=document.createElement("button");classification.id="g-earth-structure";classification.textContent="Stoffe und mechanische Schichten";classification.onclick=()=>observatory.openStudio({interior:true});side.querySelector("h1")?.after(classification);
+    const classification=document.createElement("button");classification.id="g-earth-structure";classification.textContent="Stoffe und mechanische Schichten";classification.onclick=()=>observatory.fromPanel(()=>observatory.openStudio({interior:true}));side.querySelector("h1")?.after(classification);
     const detail=document.createElement("button");detail.id="g-litho";detail.textContent="Außenschichten vergrößern";
-    ($("shellOptions")??side).append(detail);detail.onclick=()=>observatory.openConcept("lithosphere");
+    ($("shellOptions")??side).append(detail);detail.onclick=()=>observatory.fromPanel(()=>observatory.openConcept("lithosphere"));
     if (optionsOpen) $<HTMLDetailsElement>("shellOptions").open = true;
   }
   if (mode === "inside" || mode === "plates" || mode === "nyos") {
@@ -284,7 +286,7 @@ function renderSide() {
     content.innerHTML = waveModel(labels);
     openDialog();
   });
-  $("return")?.addEventListener("click", () => navigate("globe"));
+  $("return")?.addEventListener("click", () => observatory.fromPanel(()=>navigate("globe")));
   $("siteInfo")?.addEventListener("click", siteInfo);
   side
     .querySelectorAll<HTMLButtonElement>("[data-layer]")
@@ -517,9 +519,16 @@ async function boot() {
     if (!observation.active && (labels || released.has(i))) showDefinition(layers[i]);
     else select(i);
   };
+  world.onPlateReading=code=>{
+    renderSide();
+    if(observation.active || !experience) return;
+    const profile=world.profiles[code];
+    if(profile && !experience.revealTool("plateProfile"))
+      termInfo(plateNames[code],profile.place+" "+profile.motion);
+  };
   world.onBoundary = () => { if (world.mode === "plates") renderSide(); };
   for (const m of ["globe", "inside", "plates", "nyos", "place"] as const)
-    $("nav-" + m).onclick = () => navigate(m);
+    $("nav-" + m).onclick = () => observatory.fromPanel(()=>navigate(m));
   $("in").onclick = () => world.nav.zoom(0.68);
   $("out").onclick = () => world.nav.zoom(1 / 0.68);
   $("home").onclick = reset;

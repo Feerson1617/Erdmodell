@@ -1,3 +1,4 @@
+import {toolInventory} from "./g691-controls.mjs";
 import assert from "node:assert/strict";
 import {writeFile} from "node:fs/promises";
 import {join} from "node:path";
@@ -57,17 +58,21 @@ export async function geographicProduct(page,out,film){
       const heading=page.locator("#dialog[open] #dialogTitle");
       assert.equal(await heading.innerText({timeout:4000}),title);
       const detail=await page.locator("#content").innerText();
-      assert.ok(detail.replace(title,"").trim().length>12,current+" · "+title);
+      const explanation=(await page.locator("#content p").allTextContents()).join(" ").trim();
+      assert.ok(explanation && explanation!==title,current+" · fehlende Erklärung für "+title);
+      if(id==="seismic-lakeCompare" && ["Ulmener Maar","Nyos"].includes(title))
+        assert.match(explanation,/Wassertiefe.*\d+ m.*Maßstab/);
       tested.push({title,detail});
       await page.click("#closeDialog");
     }
-    terms.push({id,labels,tested});
+    const tools=await toolInventory(page);
+    terms.push({id,labels,tested,tools});
     const variants=await page.locator("#geo-preset:visible option").evaluateAll(es=>es.filter(e=>e.value).map(e=>e.text));
     await page.click("#geo-help");
     const help=await page.locator("#content").innerText();
     assert.match(help,/Ziehen|Mausrad|Kartenpunkt|Achsen/);
     for(const text of variants) assert.ok(help.includes(text),current+" · Hilfe ohne "+text);
-    views.push({id,help});
+    views.push({id,help,title:await page.locator("#geo-title").textContent(),location:await page.locator("#geo-crumb").textContent()});
     if(["inside","seismic-forms","research","seismic-profiles","system"].includes(id))await capture("Hilfe-"+id);
     await page.click("#closeDialog");
   };
