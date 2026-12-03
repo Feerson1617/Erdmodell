@@ -25,3 +25,7 @@ Beim Anklicken der Fossilfundstellen erschien anfangs die allgemeine Aussage üb
 Das Zukunftsszenario zeigte beim ersten Aufbau zeitweise nur den Ozean. Das Laden der Kontinentalgeometrie löst jetzt eine neue Darstellung aus. Beim Szenariowechsel richtet sich die Kamera auf die betreffenden Landflächen. Im korrigierten Originalbild sind die Kontinente und der Hinweis auf das hypothetische Szenario sichtbar.
 
 Im Subduktionsschnitt erläuterte die abtauchende ozeanische Kruste fälschlich nur die Krustenbildung am Rücken. Die Erklärung unterscheidet nun die abtauchende Platte, die Oberplatte und die Neubildung am Rücken anhand des tatsächlich angeklickten Körpers.
+
+Der Einstieg „Japan · Schichtvulkan“ zeigte im ursprünglichen Produkt einen regionalen Ausschnitt mit Japangraben und Platten. Er öffnet jetzt das bestehende, auf Geländedaten beruhende 20-km-Profil des Zaōzan. Das Modell kennzeichnet die zweifache Reliefüberhöhung sowie den schematischen Gang und die Eruption. Die beiden Anschlüsse öffnen den regionalen Vulkanbogen bzw. die Eruptionsansicht. Beide Rückwege führen zum lokalen Profil. Die Suche nach „Zaōzan · Geländeschnitt“ erreicht dasselbe Profil. Die vier Originalbilder und das Bedienprotokoll stehen unter Bedienpruefung/Japan.
+
+Die unabhängige Prüfsitzung hat den korrigierten Japan-Einstieg auf der Einzeldatei mit SHA-256 `244f1cdcdf00f68537c4f2ee717614e7de021139314944dc65926050caf8b2e1` durch dieselben öffentlich sichtbaren Auswahlmöglichkeiten erneut bedient. Sie bestätigte beide Zielmodelle und die Rückkehr zum Zaōzan.

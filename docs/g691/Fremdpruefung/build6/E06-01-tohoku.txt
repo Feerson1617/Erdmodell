@@ -1,0 +1,29 @@
+- banner:
+  - button "Was lernen wir heute?"
+  - button "Hilfe zur aktuellen Ansicht": "?"
+  - text: Erde › Japan · Tōhoku · regionales Relief
+  - strong: Seebeben und Tsunami
+  - group:
+    - img
+  - button "Unterrichtsansichten"
+  - button "Modellhinweise und Quellen"
+  - button "Präsentieren"
+- main:
+  - region "Interaktive 3D-Ansicht":
+    - button "Meeresboden"
+    - button "Wasseroberfläche"
+    - button "Erdbebenherd"
+    - button "Epizentrum"
+- status
+- contentinfo:
+  - button "Zurück"
+  - button "Auf der Erde zeigen"
+  - combobox "Informationstiefe":
+    - option "Beobachten"
+    - option "Beobachten ohne Ort"
+    - option "Fachbegriffe" [selected]
+    - option "Erklären"
+  - button "Werkzeuge"
+  - button "Abspielen"
+  - slider "Modellzeit": "0"
+  - button "Zurücksetzen"

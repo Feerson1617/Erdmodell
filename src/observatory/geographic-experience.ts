@@ -225,6 +225,7 @@ export class GeographicExperience {
       option(seismic,"seismic-"+id,name);
     const volcanism=groups(topics,"Vulkanismus");
     for(const id of ["zao","forms","shield","cone","storage","degassing","contact"])option(volcanism,"seismic-"+id,titleFor(id));
+    option(volcanism,"seismic-zaoCut","Japan · Schichtvulkan");
     const lakeTopics=groups(topics,"Maare und Seen");
     for(const id of ["maar","eifel","ulmen","mixCompare","mixing","dissolved","waterColumn","pipeCut","profiles","landCompare","lakeCompare"])option(lakeTopics,"seismic-"+id,titleFor(id));
     option(lakeTopics,"nyos-section","Nyos · Seeprofil");option(lakeTopics,"nyos-event","Nyos · limnische Eruption");option(lakeTopics,"nyos-pipe","Nyos · kontrollierte Entgasung");
@@ -1125,6 +1126,11 @@ export class GeographicExperience {
         preset = el<HTMLSelectElement>("geo-preset");
       if(this.obs.lessonView){
         presetOptions(preset,this.obs.lessonView,this.relatedStudy());
+        if(this.obs.lessonView==="zaoCut") {
+          const group=groups(preset,"Regionaler Zusammenhang");
+          option(group,"related:cone","Vulkanbogen und Japangraben");
+          option(group,"related:plume","Explosive Eruption im Vulkanbogen");
+        }
         if(this.obs.lessonView==="lakeCompare"){
           const field=document.querySelector<HTMLSelectElement>(".lake-evidence select");
           if(field){

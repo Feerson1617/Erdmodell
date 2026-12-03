@@ -94,7 +94,7 @@ export function explorationMenu(host: HTMLElement, topics: HTMLSelectElement, pl
     let group="";
     const render=()=>{
       const query=normalize(search.value.trim());
-      const entries=routes.filter(r=>query ? normalize([r.title, r.keywords, aliases[r.id]].filter(Boolean).join(" ")).includes(query) :
+      const entries=routes.filter(r=>query ? normalize([r.title, r.keywords, aliases[r.id], r.kind==="topic" && r.id.startsWith("seismic-") ? titleFor(r.id.slice(8)) : ""].filter(Boolean).join(" ")).includes(query) :
         !r.detail && (r.group===group || (group===volcano && r.id==="seismic-maar") || (r.kind==="place" && examples[group]?.includes(r.id))));
       results.replaceChildren();
       for (const kind of ["topic","place"] as const) {

@@ -30,7 +30,7 @@ export const regionViews: Record<
 > = {
   shield: { name:"Hawaii · Schildvulkan",site:"hawaii",camera:"land",progress:0,eruption:"effusive" },
   lava: { name:"Hawaii · effusive Eruption",site:"hawaii",camera:"vent",progress:0.42,eruption:"effusive" },
-  cone: { name:"Japan · Schichtvulkan",site:"japan",camera:"land",progress:0,eruption:"explosive" },
+  cone: { name:"Japan · Vulkanbogen und Japangraben",site:"japan",camera:"land",progress:0,eruption:"explosive" },
   plume: { name:"Japan · explosive Eruption",site:"japan",camera:"vent",progress:0.42,eruption:"explosive" },
   park: {
     name: "Parkfield · Erdbebenentstehung",

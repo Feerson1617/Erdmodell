@@ -1,0 +1,32 @@
+- banner:
+  - button "Was lernen wir heute?"
+  - button "Hilfe zur aktuellen Ansicht": "?"
+  - text: Erde › Kalifornien · Parkfield · regionales Relief
+  - strong: Parkfield · Erdbebenentstehung
+  - group:
+    - img
+  - button "Unterrichtsansichten"
+  - button "Modellhinweise und Quellen"
+  - button "Präsentieren"
+- main:
+  - region "Interaktive 3D-Ansicht":
+    - button "Erdbebenherd"
+    - button "Epizentrum"
+    - button "Blockierter Kontakt"
+    - button "Sedimente"
+    - text: Schematisches Ereignis · Versatz überhöht
+- status
+- contentinfo:
+  - button "Zurück"
+  - button "Auf der Erde zeigen"
+  - combobox "Darstellungen":
+    - option "Darstellungen" [selected]
+  - combobox "Informationstiefe":
+    - option "Beobachten"
+    - option "Beobachten ohne Ort"
+    - option "Fachbegriffe" [selected]
+    - option "Erklären"
+  - button "Werkzeuge"
+  - button "Abspielen"
+  - slider "Modellzeit": "0"
+  - button "Zurücksetzen"

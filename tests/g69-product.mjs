@@ -80,6 +80,12 @@ export async function geographicProduct(page,out,film){
   const topics=[...(await visibleRoutes(page)).keys()].filter(k=>k.startsWith("geo-topic/")).map(k=>k.slice(10));
   for (const id of topics) {
     await visit("topic",id);
+    if(id==="seismic-zaoCut") {
+      assert.match(await page.locator("#geo-crumb").innerText(),/Japan.*Zaōzan/);
+      assert.match(await page.locator("#geo-title").innerText(),/Zaōzan.*Geländeschnitt/);
+      assert.ok(await page.getByRole("button",{name:"Schichtvulkan",exact:true}).isVisible());
+      await capture("Japan-Schichtvulkan");
+    }
     if(id==="future") {
       const shot=PNG.sync.read(await page.locator("#earth").screenshot());
       let land=0,samples=0;

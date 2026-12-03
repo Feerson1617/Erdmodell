@@ -1,5 +1,6 @@
 E01-01	Globuskörper mit Afrika, Europa und Asien klar erkennbar.
 E01-02	Offene Erdkugel mit geordneten konzentrischen Schalen; alle vier Schilder im Einstiegsbild sichtbar.
+E01-03	Im Fehlerfoto ist ein konzentrisch geschichteter Erdschnitt sichtbar. Der unbestätigte Menüschritt kann nicht sicher von der vorherigen Ansicht unterschieden werden.
 E01-04	Eine bebaute Warft in flacher Marsch statt einer primären Ortsübersicht; der Ortswähler steckt im Werkzeugmenü.
 E01-05	Insel, Wattenmeer und Nordseeküste erkennbar.
 E01-06	Landbrücke zwischen Nord- und Ostsee erkennbar.
@@ -31,6 +32,7 @@ E02-20	Markierung im Hochgebirgsbogen, nördlich der indischen Tiefebene.
 E02-21	Island im Nordatlantik mit Lage zu Grönland und Europa.
 E02-22	Pazifischer Kontinentalrand in Peru und westlich vorgelagerte Plattengrenze.
 E03-01	Bebenpunkte als flache Weltkarte abgebildet. Diese andere Projektion trägt die räumliche Verteilung trotz abweichender ursprünglicher Soll-Annahme.
+E03-02	Fehlerfoto zeigt Parkfield: Herd unter dem Epizentrum am blockierten Plattenkontakt.
 E03-03	Seitlich versetzte Geländeoberfläche, vertikale Störungsfläche und Herd unter dem Epizentrum.
 E03-04	Getrennte Teilchenreihen für longitudinale und transversale Wellen.
 E03-05	Strahlenwege im Schalenquerschnitt mit flüssigem Kern und Schattenzone.
@@ -74,7 +76,7 @@ E05-15	Nyos-See in dreidimensionalem Bergland erkennbar.
 E05-16	Kamerun in seiner Lage am Golf von Guinea sichtbar.
 E05-17	Landschaft der Eifel und mehrere geographisch unterschiedliche Maargruppen im Überblick.
 E05-18	Ulmener Maar, Ort, Ufer und Straßen verlaufen nachvollziehbar durch beschriftete Landschaft.
-E05-19	Wittlich und Wittlicher Senke als gegetrennte Orts- und Naturraumlabels im Relief.
+E05-19	Wittlich und Wittlicher Senke als getrennte Orts- und Naturraumlabels im Relief.
 E06-02	San-Andreas-Landschaft mit beschriftetem Gebäude und Optionen für Schutzmaßnahmen.
 E06-03	San-Andreas-Störung am kalifornischen Kontinentalrand lokalisierbar.
 E07-01	Globus mit Pazifik und Plattengrenzen. Globaler Maßstab; mehrere Zielmarker auf der Kugel.
@@ -92,3 +94,27 @@ E07-12	Atlantik mit Rücken und Transformabschnitt auf der Erdkugel.
 E07-13	Zickzack-Verlauf der Grenze im Atlantik erkennbar. Bathymetrie in diesem Ausschnitt wenig kontrastreich.
 E07-14	Zickzack-Verlauf der Grenze im Atlantik erkennbar. Bathymetrie in diesem Ausschnitt wenig kontrastreich.
 E07-15	Indischer Ozean zwischen Afrika und Asien, Rückenstruktur als Linien auf der Kugel.
+E07-16	Sundagraben westlich von Sumatra mit tatsächlichem Küstenverlauf und konvergenter Grenze.
+E07-17	Arktischer Ozean und mittelozeanischer Rücken im Kontext von Grönland und Nordeurasien.
+E07-18	Gakkelrücken im arktischen Meeresbecken markiert.
+E07-19	Nordatlantik mit Inseln und Mittelatlantischem Rücken.
+E07-20	Reykjanes im Kontext Islands und Grönlands.
+E07-21	Nordamerika im Kontinentalmaßstab, Störung an der Westküste sichtbar.
+E07-22	Parkfield als Störung in Kalifornien lokalisiert.
+E07-23	Südamerika im Kontinentalmaßstab mit Anden am westlichen Rand.
+E07-24	Lage von Peru am pazifischen Kontinentalrand.
+E07-25	Afrika und Arabien im Überblick mit Rotem Meer zwischen beiden.
+E07-26	Rotes Meer zwischen Afrika und Arabischer Halbinsel.
+E07-27	Sylt und nordfriesische Küste im selben Ausschnitt.
+E07-28	Land zwischen Nord- und Ostsee erkennbar.
+E07-29	Dänische Halbinsel und vorgelagerte Inseln.
+E07-30	Alpenbogen im Luftbild erkennbar, geringe Auflösung des Ausschnitts.
+E07-31	Mauna Loa im hawaiischen Vulkanrelief; Angebot zum Geländeschnitt anschließbar.
+E07-32	Bewaldetes japanisches Gelände; Gipfel ohne Beschriftung allein schwer identifizierbar.
+E07-33	Deutschland in seinen Grenzen hervorgehoben, Nachbarländer weiterhin sichtbar.
+E07-34	Eifel mit benannten Maaren im Gelände.
+E07-35	Ulmener Maar, Bebauung und Ufer beschriftet.
+E07-36	Verbindung zwischen Ulmen und Wittlich im Landschaftszusammenhang.
+E07-37	Wittlich und Wittlicher Senke getrennt gekennzeichnet.
+E07-38	Bebaute Warft in flacher Marschlandschaft.
+E07-39	Helgoländer Hauptinsel im Meer. Unpassender Warfthinweis auf diesem Stand; in Kandidat 5 behoben.

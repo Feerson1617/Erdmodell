@@ -1,3 +1,5 @@
 # Preserve the exact bytes of the supplied fallback and the downloadable export.
 sicherung/Erdmodell.html -text -diff
 ausgabe/*.html -text -diff
+# Empty TSV fields and the review tool's original line endings carry information.
+docs/g691/Fremdpruefung/*.tsv whitespace=-blank-at-eol,cr-at-eol
