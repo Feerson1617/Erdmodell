@@ -119,7 +119,7 @@ export class GeographicExperience {
     const opening = !t;
     if (!t) {
       if (this.world.mode !== "plates" || this.obs.mode) this.navigate("plates");
-      const restore = this.baseHistory?.(), pose = {...this.world.nav.pose};
+      const restore = this.baseHistory?.(), pose = {...(this.world.nav.flight?.to ?? this.world.nav.pose)};
       this.returnToAtlas = () => {
         const visitAtReturn = this.plateVisit;
         const previous = this.obs.timeState;
@@ -1231,7 +1231,10 @@ export class GeographicExperience {
     }
     text(el("geo-section"),this.obs.lessonView==="stratoCut"?"Außenansicht":"Schnitt öffnen");
     const timeline = this.obs.timeState;
-    if (timeline && timeline.year === 0 && !timeline.gnss) { this.seekPlate(0); return; }
+    if (timeline && timeline.year === 0 && timeline.gnss) {
+      void this.obs.openStationAtlas(timeline.gnss); return;
+    }
+    if (timeline && timeline.year === 0) { this.seekPlate(0); return; }
     this.plateControls.element.hidden = !(timeline || (!this.obs.mode && this.world.mode === "plates"));
     if (!this.plateControls.element.hidden) this.plateControls.update(timeline?.year ?? 0, timeline?.model ?? "past", timeline?.playing ?? false, timeline?.direction ?? 1);
     if (!timeline && this.world.mode !== "plates") this.returnToAtlas = undefined;
@@ -1267,7 +1270,7 @@ export class GeographicExperience {
       [
         "geo-legend",
         ready && !anonymous
-          ? historic?"Hell · Kontinentalbereiche mit Schelf   |   Blau · Ozean   |   Gold · rekonstruierte Plattengrenzen":this.nationalBoundary.visible
+          ? historic?"Hell · Kontinentalbereiche mit Schelf   |   Blau · Ozean   |   Gold · rekonstruierte Plattengrenzen":timeline && timeline.showBoundaries?"Türkis · modellierte Rücken   |   Orange · modellierte Subduktionsfronten":this.nationalBoundary.visible
             ? "Helle Linie · Staatsgrenze Deutschlands, generalisiert"
             : mapLegend(this.obs, this.world)
           : "",

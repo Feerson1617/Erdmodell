@@ -17,7 +17,7 @@ void main(){
  float rim=pow(1.-abs(normalize(norm).z),4.);
  if(future>.5){gl_FragColor=vec4(sea*(.72+.32*light)+vec3(.11,.21,.24)*rim,1.);return;}
  vec3 mask=texture2D(first,coord).rgb;
- gl_FragColor=vec4(plateColour(mask,0.,0.,light),1.);
+ gl_FragColor=vec4(plateColour(mask,0.,0.,light,0.),1.);
 }`;
 function globe(){
  const material=new T.ShaderMaterial({uniforms:{first:{value:null},future:{value:0}},vertexShader:"varying vec2 coord;varying vec3 norm;void main(){coord=uv;norm=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:fragment});
@@ -170,7 +170,11 @@ export class TimeGlobe {
     this.lastImage=image;
     this.prepare(this.model,0);
     // Keep the last complete frame until the selected topology and land can be drawn together.
-    if(this.model==="past" && (this.displayed[0]!==this.channels[0] || !this.reconstruction.ready))return !!this.displayedTime;
+    if(this.year===0 && !this.gnss)return true;
+    if(this.model==="past" && (this.displayed[0]!==this.channels[0] || !this.reconstruction.ready)){
+      if(!this.displayedTime)gl.clear();
+      return true;
+    }
     this.reconstruction.draw(Math.abs(this.year),this.model==="past",this.tracking,this.trail);
     this.reconstruction.boundaries(this.model,this.year,0,this.showBoundaries);
     this.reconstruction.boundaries(this.second,this.year,1,this.compare&&this.showBoundaries);

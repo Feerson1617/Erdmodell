@@ -54,3 +54,30 @@ jobs:
             test-results/mac/SHA256.txt
             test-results/G692/**/*.json
             test-results/G692/**/*.jpg
+  sichtpruefung:
+    name: Offline-Bedienfilm, Originalbilder und Bestandsvergleich
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci && npm run build && npm run standalone
+      - uses: actions/checkout@v4
+        with:
+          ref: 9c4344723cae21e7a952c6d4da3bcf42b1eadf8c
+          path: .scratch/reference
+      - run: |
+          npm --prefix .scratch/reference run build && npm --prefix .scratch/reference run standalone
+          command -v ffmpeg || (apt-get update -qq && apt-get install -y ffmpeg)
+          node tests/g6921-bestand.mjs .scratch/reference/artifacts/GeoRisiko-G6.9.2-Web-Test.html
+          node tests/g6921-plates.mjs --film
+          python3 scripts/g6921/evidence.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: artifacts/GeoRisiko-G6.9.2.1-Sichtpruefung.zip
+          archive: false
+          if-no-files-found: error

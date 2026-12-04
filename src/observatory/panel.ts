@@ -535,6 +535,11 @@ export class Observatory {
       this.explainEvidence(name,$("g-evidence-info")?.textContent||"Die Markierung zeigt eine Belegregion in der Rekonstruktion.");
     }
   }
+  async openStationAtlas(id:string){
+    const station=gnss.find(item=>item.id===id);
+    await this.openResearch({layers:["gnss","bounds"],flat:false,magnitude:6,depth:750});
+    if(station && this.mode==="map")this.world.nav.fly({lat:station.lat,lon:station.lon,d:14400,tilt:0,bearing:0});
+  }
   focusTime(){
     const t=this.timeline;if(!t)return;
     if(t.compare&&t.overview){const centre=t.align();if(centre){this.world.nav.fly({...centre,d:17400,tilt:0,bearing:0},true);return;}}

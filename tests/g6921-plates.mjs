@@ -53,18 +53,24 @@ async function play(dir) {
   const before=await page.evaluate(()=>window.geoObservatory().observatory.year);
   await page.click(button);
   await page.waitForFunction(([a,d])=>(window.geoObservatory().observatory.year-a)*d>=2,[before,dir]);
+  if(film)await page.waitForTimeout(1800);
   await page.locator(button+'[data-active="true"]').click();
 }
 const frames=[], scratch=film&&await mkdtemp(join(tmpdir(),"geo-film-"));
 let recording=false, pending;
 async function capture(){
-  while(recording){
-    const time=performance.now()/1000, file=String(frames.length).padStart(6,"0")+".jpg";
-    try { await page.screenshot({path:join(scratch,file),quality:75,timeout:5000}); }
-    catch(e){if(e.name==="TimeoutError")continue;throw e;}
-    frames.push({time,file});
-    await page.waitForTimeout(100);
-  }
+  const session=await ctx.newCDPSession(page);
+  try{
+    while(recording){
+      const time=performance.now()/1000, file=String(frames.length).padStart(6,"0")+".jpg";
+      const {cssVisualViewport:vp}=await session.send("Page.getLayoutMetrics");
+      const {data}=await session.send("Page.captureScreenshot",{format:"jpeg",quality:75,fromSurface:true,
+        captureBeyondViewport:false,clip:{x:0,y:0,width:vp.clientWidth,height:vp.clientHeight,scale:1}});
+      await writeFile(join(scratch,file),Buffer.from(data,"base64"));
+      frames.push({time,file});
+      await page.waitForTimeout(100);
+    }
+  }finally{await session.detach();}
 }
 try {
   if(native) await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,800));
