@@ -1,8 +1,9 @@
 import { chromium, _electron } from "playwright";
-import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { pathToFileURL } from "node:url";
 import assert from "node:assert/strict";
+import { screencast } from "./g5-abnahme.mjs";
 import { switchPresentation } from "./geographic-controls.mjs";
 
 const route=process.argv[2] || "C", native=process.argv.includes("--installed");
@@ -12,8 +13,8 @@ const app=native?await _electron.launch({executablePath:(await readFile("test-re
   args:["--georisiko-window-test","--user-data-dir="+join(out,"Profil")]}):null;
 const browser=native?null:await chromium.launch({args:["--enable-unsafe-swiftshader","--use-angle=swiftshader"]});
 const ctx=native?app.context():await browser.newContext({offline:true,viewport:{width:1280,height:800},
-  reducedMotion:"reduce",recordVideo:{dir:out,size:{width:1024,height:640}}});
-const p=native?await app.firstWindow():await ctx.newPage(),video=p.video(),log=[],issues=[];
+  reducedMotion:"reduce"});
+const p=native?await app.firstWindow():await ctx.newPage(),log=[],issues=[];
 p.setDefaultTimeout(45000);
 p.on("pageerror",e=>issues.push(e.message));
 let mode="Arbeit",seq=0;
@@ -83,12 +84,16 @@ try{
   if(native)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,800));
   if(!native)await p.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2-Web-Test.html")).href);
   await settled();
-  for(mode of ["Arbeit","Praesentation"]){
-    if(mode==="Praesentation"){await switchPresentation(p);await p.locator("body.present").waitFor();}
-    if(route==="A")await timeRoute();else if(route==="B")await boundaries();else if(route==="C")await volcanism();else throw Error("Unbekannter Unterrichtsweg");
-  }
+  const lesson=async()=>{
+    for(mode of ["Arbeit","Praesentation"]){
+      if(mode==="Praesentation"){await switchPresentation(p);await p.locator("body.present").waitFor();}
+      if(route==="A")await timeRoute();else if(route==="B")await boundaries();else if(route==="C")await volcanism();else throw Error("Unbekannter Unterrichtsweg");
+    }
+  };
+  if(native)await lesson();
+  else await screencast(p,out,"Unterrichtsweg-"+route,lesson,{fixedFrame:true,resizeFilm:true});
   assert.deepEqual(issues,[]);
 }finally{
   await writeFile(join(out,"Bedienprotokoll.json"),JSON.stringify({route,native,log,issues},null,2));
-  if(native)await app.close();else {await ctx.close();await browser.close();await rename(await video.path(),join(out,"Unterrichtsweg-"+route+".webm"));}
+  if(native)await app.close();else {await ctx.close();await browser.close();}
 }
