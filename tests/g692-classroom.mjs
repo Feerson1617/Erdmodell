@@ -62,7 +62,12 @@ async function boundaries(){
 }
 async function volcanism(){
   await target("process-subduction","Subduktion");await processView("subduction");await record("Subduktion");
-  await jump("lesson:seismic-arcSection");await study("arcSection");await info("terms");await help();await playPause();await record("Mantelkeil");
+  await jump("lesson:seismic-arcSection");await study("arcSection");await info("terms");
+  if(mode==="Arbeit"){
+    await jump("place:zaozan");await p.waitForFunction(()=>document.querySelector("#geo-crumb")?.textContent.includes("Zaōzan"));await record("Japan-auf-der-Erde");
+    await jump("lesson:seismic-arcSection");await study("arcSection");
+  }
+  await help();await playPause();await record("Mantelkeil");
   await jump("stratoLand");await study("stratoLand");await record("Landschaft");
   await jump("stratoBurst");await study("stratoBurst");await info("observe");
   for(const [v,name] of [["0","Ruhe"],["0.22","Aufstieg"],["0.4","Eruptionsbeginn"],["0.62","Ausbruch"],["0.82","Ablagerung"],["0.97","Abklingen"]]){
@@ -75,6 +80,7 @@ async function volcanism(){
   await jump("related:forms");await study("forms");await info("explain");await record("Vulkanformen");
 }
 try{
+  if(native)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,800));
   if(!native)await p.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2-Web-Test.html")).href);
   await settled();
   for(mode of ["Arbeit","Praesentation"]){

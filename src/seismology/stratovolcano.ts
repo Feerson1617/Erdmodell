@@ -28,13 +28,13 @@ function surface(x: number, z: number) {
     .35*fade(Math.min(1,Math.max(0,(r-4)/3)))*noise(x*.7,z*.7);
 }
 function terrain(s: Stage, cut: boolean) {
-  const positions:number[]=[], colors:number[]=[], indices:number[]=[];
+  const positions:number[]=[], colors:number[]=[], ashCover:number[]=[], indices:number[]=[];
   const count = cut ? 132 : 264, rings = cut ? 118 : 156, color = new T.Color();
   const forest = new T.Color(0x394b39), ash = new T.Color(0x665a50), scoria = new T.Color(0x706057);
   for(let j=0;j<=rings;j++) for(let i=0;i<=count;i++) {
-    const a= (cut ? Math.PI : tau)*i/count*(cut?-1:1), r=j<=118?7.5*j/118:7.5+(j-118)*.48;
+    const a= (cut ? Math.PI : tau)*i/count*(cut?-1:1), r=j<=118?7.5*j/118:7.5+(j-118)*.26;
     const x=r*Math.cos(a), z=r*Math.sin(a);
-    const hills=cut?0:T.MathUtils.smoothstep(r,6,13)*(.18+2.6*noise(x*.19+12,z*.19+4)+.48*noise(x*.61,z*.61));
+    const hills=cut?0:T.MathUtils.smoothstep(r,6,13)*(.10+1.6*noise(x*.19+12,z*.19+4)+.48*noise(x*.61,z*.61));
     const h=surface(x,z)+hills;
     positions.push(x,h,z);
     const patch=noise(x*1.6,z*1.6), grit=noise(x*22,z*22);
@@ -42,6 +42,9 @@ function terrain(s: Stage, cut: boolean) {
       .lerp(scoria, Math.min(1,h*.26)).multiplyScalar(.66+.40*patch+.46*grit);
     if(r < .43) color.multiplyScalar(.47+.55*r);
     colors.push(color.r,color.g,color.b);
+    // Most fallout settles downwind, with a thinning, irregular deposit.
+    const lee=Math.exp(-((x-1.6)**2)/6-(z*z)/1.9);
+    ashCover.push(lee*(.55+.45*patch));
     if(i && j) { const d=j*(count+1)+i, b=d-count-1;
       if(cut) indices.push(b-1,d-1,d,b-1,d,b);
       else indices.push(b-1,d,d-1,b-1,b,d); }
@@ -50,6 +53,14 @@ function terrain(s: Stage, cut: boolean) {
   geo.setAttribute("position",new T.Float32BufferAttribute(positions,3));
   geo.setAttribute("color",new T.Float32BufferAttribute(colors,3)); geo.setIndex(indices);geo.computeVertexNormals();
   const land=s.mesh(geo,0xffffff,"Vulkankegel"); land.material.vertexColors=true;
+  geo.setAttribute("ashCover",new T.Float32BufferAttribute(ashCover,1));
+  const settledAsh={value:0};
+  land.material.onBeforeCompile=shader=>{
+    shader.uniforms.settledAsh=settledAsh;
+    shader.vertexShader="attribute float ashCover; uniform float settledAsh;\n"+shader.vertexShader.replace(
+      "#include <color_vertex>","#include <color_vertex>\n vColor.rgb=mix(vColor.rgb,vec3(0.23,0.22,0.21),ashCover*settledAsh);");
+  };
+  s.animate(t=>{settledAsh.value=T.MathUtils.smoothstep(t,.62,.91);});
 }
 function band(s:Stage, xs:number[], upper:(x:number)=>number, lower:(x:number)=>number, color:number,name:string,z=0) {
   const pos:number[]=[],idx:number[]=[];
@@ -109,7 +120,7 @@ function eruption(s:Stage) {
     const sprite=new T.Sprite(new T.SpriteMaterial({map:tex,transparent:true,depthWrite:false,rotation:rand(i)*tau}));
     sprite.name="Asche und vulkanische Gase";s.scene.add(sprite);billows.push(sprite);
   }
-  const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.055,0),new T.MeshStandardMaterial({color:0x473b37}),64);
+  const stones=new T.InstancedMesh(new T.DodecahedronGeometry(.041,0),new T.MeshStandardMaterial({color:0x473b37}),64);
   stones.name="Ausgeworfenes Gestein";s.scene.add(stones);
   const m=new T.Object3D();
   s.animate(t=>{
@@ -118,7 +129,7 @@ function eruption(s:Stage) {
       const b=billows[i], u=fract(t*3.5+i/billows.length), a=tau*rand(i+14);
       const spread=.08+(.13+1.25*u*u)*power;
       b.visible=t>.12 && u<Math.min(1,(t-.12)*4.5);
-      b.position.set(u*u*1.32*power+Math.cos(a)*spread*rand(i+8),vent+u*(1.3+3.45*power),Math.sin(a)*spread*rand(i+53));
+      b.position.set(u*u*1.32*power+Math.cos(a)*spread*rand(i+8),vent+u*(1.3+3.08*power),Math.sin(a)*spread*rand(i+53));
       const size=(.26+u*(.65+power*1.08))*(.77+.52*rand(i+93));
       b.scale.set(size*(.88+.42*u),size,1);b.material.opacity=(.28+.47*power)*(1-u*.58);
       b.material.color.setScalar(.88+.12*u-.34*power*(1-u));
@@ -126,7 +137,7 @@ function eruption(s:Stage) {
     stones.visible=t>.31&&t<.94;
     for(let i=0;i<64;i++){const u=fract(t*6+rand(i)),a=tau*rand(i+80),r=u*(1.1+rand(i+19)*1.5);
       const x=Math.cos(a)*r,z=Math.sin(a)*r,h=vent+.56+4.8*power*u*(1-u)-1.9*u*u;
-      m.position.set(x,Math.max(surface(x,z)+.02,h),z);m.rotation.set(a,u*8,a+u);m.scale.setScalar(.36+.92*rand(i+12));m.updateMatrix();stones.setMatrixAt(i,m.matrix);}
+      m.position.set(x,Math.max(surface(x,z)+.02,h),z);m.rotation.set(a,u*8,a+u);m.scale.set(.32+.8*rand(i+12),.34+.85*rand(i+22),.34+.78*rand(i+32));m.updateMatrix();stones.setMatrixAt(i,m.matrix);}
     stones.instanceMatrix.needsUpdate=true;
   });
   s.label(vec(.45,4.35,0),"Asche und vulkanische Gase","Gas und feine Gesteinspartikel steigen über dem Krater auf. Wind kann die Asche verfrachten.",t=>t>.32&&t<.94);
@@ -135,13 +146,22 @@ function eruption(s:Stage) {
 export function stratovolcano(s:Stage) {
   const cut=s.view==="stratoCut";
   s.scene.background=new T.Color(cut?0x25363d:0xaebfc4);
-  if(!cut)s.scene.fog=new T.FogExp2(0xaebfc4,.038);
+  if(!cut)s.scene.fog=new T.Fog(0xaebfc4,19,40);
   s.halfWidth=cut?6.6:6.3;s.halfHeight=cut?5.0:4.85;
   s.look(cut?1.2:4.2,cut?3.9:7.55,17,cut?2.45:3.37);s.duration=29;
   terrain(s,cut);if(cut)section(s);
   // A solidified lava tongue records a previous eruption on this flank.
   const lava=(u:number)=>{const x=.37+u*2.5,z=(cut?-.22:.22)+.22*Math.sin(5*u);return vec(x,surface(x,z)+.028,z);};
-  pipe(s,Array.from({length:42},(_,i)=>lava(i/41)),.065,0x463b36,"Lava");
+  const verts:number[]=[], facets:number[]=[];
+  for(let i=0;i<64;i++){
+    const u=i/63,c=lava(u),half=.012+.102*Math.pow(Math.sin(Math.PI*u),.6)*(.62+.38*noise(u*18,6));
+    for(const side of [-1,0,1]) {
+      const z=c.z+side*half;verts.push(c.x,surface(c.x,z)+.018+(side===0?.025:0),z);
+    }
+    if(i)for(const d of [0,1]){const k=i*3+d;facets.push(k-3,k-2,k,k,k-2,k+1);}
+  }
+  const tongue=new T.BufferGeometry();tongue.setAttribute("position",new T.Float32BufferAttribute(verts,3));tongue.setIndex(facets);tongue.computeVertexNormals();
+  s.mesh(tongue,0x443b37,"Lava");
   s.label(lava(.75),"Lava","Magma heißt an der Erdoberfläche Lava. Diese dunkle Zunge ist nach einem früheren Ausbruch erstarrt.");
   s.label(vec(.41,surface(.41,0),0),"Krater","Die trichterförmige Öffnung liegt am Gipfel.");
   s.label(vec(-2,surface(-2,0),0),"Vulkankegel","An den Flanken lagern sich Material aus der Eruptionssäule und Lava ab.");

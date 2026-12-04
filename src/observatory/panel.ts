@@ -614,7 +614,7 @@ export class Observatory {
         }
       }
       const labels=points.flatMap(({name,p},i)=>{const xy=project(p,camera,canvas.clientWidth,canvas.clientHeight);
-        return xy&&p.dot(camera.position.clone().sub(p))>0&&allowsLabel(name,i)?[{id:name,name,text:t.gnss?"Satellitenmessungen zeigen die heutige Bewegung.":meaning,...xy}]:[];}).slice(0,4);
+        return xy&&p.dot(camera.position.clone().sub(p))>0&&allowsLabel(name,i)?[{id:name,name,text:t.gnss?"Satellitenmessungen zeigen die heutige Bewegung.":t.layer?this.evidenceText(name,meaning):t.model==="past"?(name==="Panthalassa"?"Dieser große Ozean umgab Pangäa.":name==="Atlantischer Ozean"?"Zwischen Amerika und Europa bzw. Afrika liegt heute der Atlantik.":"Der Punkt verortet den Kontinentalbereich "+name.split(" · ")[0]+" im gewählten Zeitschnitt."):meaning,...xy}]:[];}).slice(0,4);
       if(t.compare){
         labels.length=0;const half=Math.floor(canvas.clientWidth/2);
         for(const side of [0,1]){const eye=t.splitCameras[side];

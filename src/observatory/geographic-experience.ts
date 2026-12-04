@@ -1187,6 +1187,10 @@ export class GeographicExperience {
     el("geo-dates").hidden=!historic;
     const phase=el<HTMLSelectElement>("geo-phase");
     phase.hidden=!["stratoLand","stratoCut","stratoBurst"].includes(this.obs.lessonView??"");
+    if(!phase.hidden && phase.dataset.depth!==this.depth) {
+      phase.dataset.depth=this.depth;
+      Array.from(phase.options).forEach((opt,i)=>opt.text=this.depth==="observe"?"Phase "+(i+1):eruptionPhases[i][1]);
+    }
     if(!phase.hidden)phase.value=String(eruptionPhases.filter(([v])=>v<=(this.obs.study?.time??0)+.001).at(-1)?.[0]??0);
     const ready = this.settled;
     const orientation = ready ? this.orient() : "Ortswechsel …";
