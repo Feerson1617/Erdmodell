@@ -35,7 +35,8 @@ export class PlateTimeControls {
     this.scenario.onchange = () => {
       if (!this.scenario.value) return;
       this.future = this.scenario.value as Future;
-      seek(Math.min(scenarios[this.future].end, Math.max(50, Number(this.range.value))));
+      const current = Number(this.range.value);
+      seek(Math.min(scenarios[this.future].end, current > 0 ? current : 50));
     };
     const today = document.createElement("button");
     today.textContent = "Heute";

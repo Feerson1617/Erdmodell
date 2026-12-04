@@ -30,7 +30,7 @@ export class TimeGlobe {
   private channels=["",""];private displayed=["",""];private previousMarks="";
   year=-250;scenario:Scenario="past";compare=false;direction=1;speed=7;playing=false;layer="";error="";
   displayedTime?: { year: number; scenario: Scenario; second?: Scenario };
-  get ready(){return Boolean(this.displayed[0] && this.displayed[0]===this.channels[0] && (this.model==="past"?this.reconstruction.ready:this.models) && (!this.compare || (this.displayed[1] && this.displayed[1]===this.channels[1])));}
+  get ready(){return Boolean(this.displayed[0] && this.displayed[0]===this.channels[0] && this.reconstruction.ready && (this.model==="past" || this.models) && (!this.compare || (this.displayed[1] && this.displayed[1]===this.channels[1])));}
   reconstruction=new Reconstructions(this.primary.material.uniforms);
   gnss="";tracking="";trail=false;follow=false;showBoundaries=true;comparison:Scenario="novo";
   readonly evidenceReady: Promise<void>;
@@ -179,7 +179,10 @@ export class TimeGlobe {
     this.reconstruction.boundaries(this.model,this.year,0,this.showBoundaries);
     this.reconstruction.boundaries(this.second,this.year,1,this.compare&&this.showBoundaries);
     this.rotate(this.model,0);this.updateMarkers();
-    if(!this.primary.sphere.visible)return false;
+    if(!this.primary.sphere.visible || (this.model!=="past" && !this.ready)){
+      if(!this.displayedTime)gl.clear();
+      return true;
+    }
     if(this.compare&&this.year>0){if(this.year>scenarios[this.second].end){this.setYear(scenarios[this.second].end);this.playing=false;}
       this.rotate(this.second,1);this.prepare(this.second,1);
       if(!this.other.sphere.visible){gl.render(this.primary.scene,camera);return true;}
