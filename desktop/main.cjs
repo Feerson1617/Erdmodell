@@ -73,6 +73,7 @@ function menu() {
   ]));
 }
 app.whenReady().then(async () => {
+  await require("./favorites.cjs").inheritFavorites(app).catch(error=>console.warn("Favoritenübernahme:",error.message));
   localSession = session.fromPartition("persist:georisiko-classroom",{cache:false});
   localSession.setPermissionRequestHandler((_wc,_p,callback)=>callback(false));
   localSession.setPermissionCheckHandler(()=>false);

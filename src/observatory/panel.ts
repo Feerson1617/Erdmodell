@@ -503,9 +503,9 @@ export class Observatory {
 
   }
   private timeline?:TimeGlobe;
-  openTime(){
-    this.base();this.mode="time";this.timeline=new TimeGlobe();this.mark();
-    this.focusTime();
+  openTime(keepCamera=false){
+    this.base(keepCamera);this.mode="time";this.timeline=new TimeGlobe();this.mark();
+    if (!keepCamera) this.focusTime();
     this.draw();
   }
   async openEvidence(evidence:"fossil"|"margin") {
@@ -535,13 +535,18 @@ export class Observatory {
       this.explainEvidence(name,$("g-evidence-info")?.textContent||"Die Markierung zeigt eine Belegregion in der Rekonstruktion.");
     }
   }
-  private focusTime(){
+  async openStationAtlas(id:string){
+    const station=gnss.find(item=>item.id===id);
+    await this.openResearch({layers:["gnss","bounds"],flat:false,magnitude:6,depth:750});
+    if(station && this.mode==="map")this.world.nav.fly({lat:station.lat,lon:station.lon,d:14400,tilt:0,bearing:0});
+  }
+  focusTime(){
     const t=this.timeline;if(!t)return;
     if(t.compare&&t.overview){const centre=t.align();if(centre){this.world.nav.fly({...centre,d:17400,tilt:0,bearing:0},true);return;}}
     const [lat,lon]=viewCentres[t.model][Math.round(Math.abs(t.year)/5)];
     // Centre the opening Atlantic between the reconstructed African and American blocks.
     const past=t.model==="past";
-    this.world.nav.fly({lat:past?lat*.7:lat*.6+12,lon:past?lon-24:lon+32,d:past?15100:17900,tilt:0,bearing:0},true);
+    this.world.nav.fly({lat:past?lat*.7:lat,lon:past?lon-24:lon,d:past?17600:18500,tilt:0,bearing:0},true);
   }
   private closeTime(){this.timePins.clear();this.timeline?.dispose();this.timeline=undefined;$("g-split-caption")?.remove();}
   private drawTime(){
@@ -559,7 +564,7 @@ export class Observatory {
       '<label>Tempo<select id="g-speed">'+opts({"3":"Langsam","7":"Normal","14":"Schnell"},String(t.speed))+'</select></label>'+
       '<details id="g-evidence"><summary>Belege ansehen</summary><label>Hinweis im Globus<select id="g-evidence-kind">'+opts({"":"Ausblenden",margin:"Kontinentalränder",fossil:"Mesosaurus-Fundregionen",rock:"Alte Gebirgsgürtel",ice:"Spuren früherer Vereisung",india:"Weg Indiens",australia:"Weg Australiens"},t.layer)+'</select></label><p id="g-evidence-name"></p><p id="g-evidence-info"></p>'+
       '<p><strong>Wegeners Kontinentalverschiebung, ab 1912</strong> · Zusammenpassende Kontinentalränder, verwandte Fossilien, alte Gebirgsgürtel und Spuren früherer Vereisungen stützten die frühere Verbindung der Kontinente.</p><p><strong>Moderne Plattentektonik, seit den 1960er-Jahren</strong> · Ozeanbodenalter, magnetische Anomalien und Erdbebenverteilung belegen Bildung, Bewegung und Recycling ganzer Lithosphärenplatten. Heutige GNSS-Stationen messen Bewegungen direkt.</p>'+button("g-evidence-atlas","Heutige Messungen und Ozeanbodenalter")+button("g-magnet","Magnetstreifen am Rücken")+button("g-motion","Heutige Bewegung")+button("g-real-events","Beobachtete Erdbeben")+'</details>'+
-      '<details id="g-gnss"><summary>Heute mit Satelliten messen</summary><label>Messstation<select id="g-station-gnss">'+opts(Object.fromEntries(gnss.map(s=>[s.id,s.id])),gnss[0].id)+'</select></label><p id="g-gnss-text"></p><small>GNSS · Nevada Geodetic Laboratory · Bezugsrahmen IGS14</small></details>'+
+      '<details id="g-gnss"><summary>Heute mit Satelliten messen</summary><label>Messstation<select id="g-station-gnss">'+opts(Object.fromEntries(gnss.map(s=>[s.id,s.id])),gnss[0].id)+'</select></label><p id="g-gnss-text"></p><small>GNSS · Nevada Geodetic Laboratory · Bezugsrahmen IGS14</small>'+button("g-view-station","Messstation auf der Erde zeigen")+'</details>'+
       item("Was zeigt das Modell?","Die hellen Flächen sind Kontinentalbereiche, auch unter flachem Meer. In der Vergangenheit zeigen Linien rekonstruierte Plattengrenzen. Die starren Blöcke drehen sich. Grenzen und verformte Zonen stammen aus Zeitschnitten im Abstand von fünf Millionen Jahren. In der Zukunft unterscheiden die Farbtöne bewegliche Kontinentalblöcke.")+
       item("Wie sicher ist die Zukunft?","Die vier Modelle nehmen unterschiedliche künftige Plattengrenzen an. Sie zeigen Möglichkeiten. Wo Küsten, Gebirge und Städte liegen werden, lässt sich daraus nicht ablesen.")+
       button("g-to-atlas","Zum heutigen Plattenatlas")+button("g-world","Zum Globus")+'</div>';
@@ -573,8 +578,9 @@ export class Observatory {
       const label=["Norden","Nordosten","Osten","Südosten","Süden","Südwesten","Westen","Nordwesten"][Math.round(az/45)%8];
       $("g-gnss-text").textContent="Die Station bewegt sich im globalen Bezugsrahmen nach "+label+".";
       return station;};
-    gnssInfo(gnss[0].id);this.change("g-station-gnss",id=>{const station=gnssInfo(id);t.playing=false;t.setYear(0);t.layer="";t.tracking="";this.world.nav.fly({lat:station.lat,lon:station.lon,d:14400,tilt:0,bearing:0});t.gnss=station.id;});
-    $("g-gnss").ontoggle=()=>{if(($("g-gnss") as HTMLDetailsElement).open)$<HTMLSelectElement>("g-station-gnss").dispatchEvent(new Event("change"));else t.gnss="";};
+    gnssInfo(gnss[0].id);
+    this.change("g-station-gnss",gnssInfo);
+    this.action("g-view-station",()=>this.fromPanel(()=>this.openStationAtlas($<HTMLSelectElement>("g-station-gnss").value)));
     const age=$<HTMLInputElement>("g-year");age.oninput=()=>{t.playing=false;t.setYear(Number(age.value));};
     this.action("g-reverse",()=>{if(t.year<=-250)t.setYear(0);t.direction=-1;t.playing=true;});
     this.action("g-time-play",()=>{if(t.playing){t.playing=false;return;}t.direction=1;if(t.year===(t.scenario==="past"?0:scenarios[t.scenario].end))t.setYear(t.scenario==="past"?-250:0);t.playing=true;});
@@ -614,6 +620,7 @@ export class Observatory {
           if(at)points.push({name:place,p:at.v.clone().normalize().multiplyScalar(R+29)});
         }
       }
+      if(t.year>0&&!t.compare)points.push(...t.futureLabels(0));
       const labels=points.flatMap(({name,p},i)=>{const xy=project(p,camera,canvas.clientWidth,canvas.clientHeight);
         return xy&&p.dot(camera.position.clone().sub(p))>0&&allowsLabel(name,i)?[{id:name,name,text:t.gnss?"Satellitenmessungen zeigen die heutige Bewegung.":t.layer?this.evidenceText(name,meaning):t.model==="past"?(name==="Panthalassa"?"Dieser große Ozean umgab Pangäa.":name==="Atlantischer Ozean"?"Zwischen Amerika und Europa bzw. Afrika liegt heute der Atlantik.":"Der Punkt verortet den Kontinentalbereich "+name.split(" · ")[0]+" im gewählten Zeitschnitt."):meaning,...xy}]:[];}).slice(0,4);
       if(t.compare){

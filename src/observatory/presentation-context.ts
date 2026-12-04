@@ -30,10 +30,7 @@ export function modelTitle(o: Observatory, w: World) {
       : s.focus < 0 && s.models.length > 1
         ? "Plattenprozesse im direkten Vergleich"
         : titles[s.models[Math.max(0, s.focus)]];
-  if (t)
-    return (t.displayedTime?.scenario ?? t.model) === "past"
-      ? "Kontinentaldrift"
-      : "Zukünftige Kontinentalanordnungen";
+  if (t) return "Struktur und Bewegung der Erdplatten";
   if (o.mode === "map")
     return o.atlasState
       ? "Forschungsatlas der Erde"

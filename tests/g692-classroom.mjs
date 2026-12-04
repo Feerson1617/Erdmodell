@@ -38,22 +38,23 @@ const processView=id=>p.waitForFunction(id=>window.geoObservatory().observatory.
 const info=async val=>{await controls("#geo-info");await p.selectOption("#geo-info",val);await closeTools();await p.waitForTimeout(300);};
 const help=async()=>{await controls("#geo-help");await p.click("#geo-help");assert.ok(await p.locator("#content").innerText());await p.click("#closeDialog");await closeTools();};
 const playPause=async()=>{await p.click("#geo-play");await p.waitForFunction(()=>document.querySelector("#geo-play")?.textContent==="Pause");await p.waitForTimeout(1800);await p.click("#geo-play");await p.waitForFunction(()=>document.querySelector("#geo-play")?.textContent==="Abspielen");};
-const year=async age=>{await p.locator("#geo-dates").getByRole("button",{name:age?String(age):"Heute",exact:true}).click();
-  await p.waitForFunction(a=>window.geoObservatory().observatory.year===-a&&window.geoObservatory().observatory.timeReady&&document.querySelector("#geo-clock")?.textContent===(a?"Vor "+a+" Millionen Jahren":"Heute"),age);};
+const year=async age=>{
+  await p.selectOption("#plate-slice",String(-age));
+  await p.waitForFunction(a=>{const d=window.geoObservatory();return a ? d.observatory.year===-a&&d.observatory.timeReady&&!d.flying : d.mode==="plates"&&!d.flying;},age);
+};
 async function timeRoute(){
   await target("past","Zeitreise der Kontinente");await info("explain");await help();
-  await year(250);await record("250-Ma");await playPause();
-  assert.ok(await p.evaluate(()=>window.geoObservatory().observatory.year)>-250);
+  await year(250);await record("250-Ma");await p.click("#plate-forward");
+  await p.waitForFunction(()=>window.geoObservatory().observatory.year>-248);
+  await p.locator('#plate-forward[data-active="true"]').click();
   for(const a of [200,150,100,50,0]){await year(a);await record(a?a+"-Ma":"Heute");}
-  await p.getByRole("button",{name:"Rückwärts abspielen"}).click();await p.waitForTimeout(1250);await p.click("#geo-play");
-  assert.ok(await p.evaluate(()=>window.geoObservatory().observatory.year)<0);
-  await p.click("#geo-reset");await year(250);
+  await p.click("#plate-reverse");await p.waitForFunction(()=>window.geoObservatory().observatory.year<-2);
+  await p.locator('#plate-reverse[data-active="true"]').click();await year(250);
   if(mode==="Arbeit"){
     await p.click("#geo-tools");await p.selectOption("#g-track","701");await p.check("#g-trail");await p.check("#g-follow");await p.click("#g-evidence summary");await p.selectOption("#g-evidence-kind","fossil");
     await p.click("#geo-tools");await record("Fossilbelege");await target("past","Zeitreise der Kontinente");
   }
-  await year(0);await p.mouse.move(650,260);await p.mouse.down();await p.mouse.move(720,289,{steps:10});await p.mouse.up();
-  await jump("lesson:plates");await p.waitForFunction(()=>window.geoObservatory().mode==="plates");await record("Heutige-Platten");
+  await year(0);await p.mouse.move(650,260);await p.mouse.down();await p.mouse.move(720,289,{steps:10});await p.mouse.up();await record("Heutige-Platten");
 }
 async function boundaries(){
   await target("global","Arten der Plattengrenzen");await help();await record("Weltweite-Grenzen");
@@ -82,7 +83,7 @@ async function volcanism(){
 }
 try{
   if(native)await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setContentSize(1280,800));
-  if(!native)await p.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2-Web-Test.html")).href);
+  if(!native)await p.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2.1-Web-Test.html")).href);
   await settled();
   const lesson=async()=>{
     for(mode of ["Arbeit","Praesentation"]){

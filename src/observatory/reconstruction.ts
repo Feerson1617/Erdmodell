@@ -1,3 +1,7 @@
+import {LineSegments2} from "three/addons/lines/LineSegments2.js";
+import {LineSegmentsGeometry} from "three/addons/lines/LineSegmentsGeometry.js";
+import {LineMaterial} from "three/addons/lines/LineMaterial.js";
+import { plateColour } from "./plate-colour";
 import * as T from "three";
 import {position,R} from "../geo";
 import {localAsset} from "../assets";
@@ -25,13 +29,15 @@ export class Reconstructions{
     }
     const g=new T.BufferGeometry();g.setAttribute("position",new T.BufferAttribute(xyz,3));g.setAttribute("temporal",new T.BufferAttribute(metadata,3));
     const m=new T.ShaderMaterial({side:T.DoubleSide,depthWrite:false,uniforms:{...this.textures,rot:{value:this.atlas},count:{value:count},age:{value:0},selected:{value:-1}},
-      vertexShader:`attribute vec3 temporal;uniform sampler2D rot;uniform float count,age,selected;varying vec3 globe,n;varying float mark,valid;
+      vertexShader:`attribute vec3 temporal;uniform sampler2D rot;uniform float count,age,selected;varying vec3 globe,n;varying float mark,valid,block;
       void main(){vec4 q=texture2D(rot,vec2((temporal.x+.5)/count,.5));vec3 v=position+2.*cross(q.xyz,cross(q.xyz,position)+q.w*position);
-      globe=normalize(v);n=normalMatrix*globe;valid=step(temporal.y,age)*step(age,temporal.z);mark=1.-step(.1,abs(temporal.x-selected));gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
-      fragmentShader:`uniform sampler2D first,second;uniform float blend;varying vec3 globe,n;varying float mark,valid;
+      block=temporal.x;globe=normalize(v);n=normalMatrix*globe;valid=step(temporal.y,age)*step(age,temporal.z);mark=1.-step(.1,abs(temporal.x-selected));gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
+      fragmentShader:`uniform sampler2D first;varying vec3 globe,n;varying float mark,valid,block;
+      ${plateColour}
       void main(){if(valid<.5)discard;vec3 v=normalize(globe);vec2 uv=vec2(.5+atan(v.x,v.z)/6.2831853,.5+asin(v.y)/3.14159265);
-      vec3 masks=mix(texture2D(first,uv).rgb,texture2D(second,uv).rgb,blend);float light=clamp(dot(normalize(n),normalize(vec3(-.4,.6,1.))),0.,1.);
-      vec3 c=mix(vec3(.64,.63,.44),vec3(.91,.60,.35),mark);c=mix(c,vec3(.64,.46,.35),masks.b*.36);c=mix(c,vec3(.92,.80,.60),masks.g*.94);gl_FragColor=vec4(c*(.72+.32*light),1.);}`});
+      vec3 masks=texture2D(first,uv).rgb;
+      float light=clamp(dot(normalize(n),normalize(vec3(-.4,.6,1.))),0.,1.);
+      gl_FragColor=vec4(plateColour(masks,1.,mark,light,block),1.);}`});
     this.mesh=new T.Mesh(g,m);this.mesh.renderOrder=1;this.mesh.frustumCulled=false;this.land.add(this.mesh);
   }
   get ready(){return Boolean(this.mesh);}
@@ -64,7 +70,9 @@ export class Reconstructions{
     this.publishedLines[slot]=key;this.clear(group);
     for(const kind of [0,1]){
       const pts:T.Vector3[]=[];for(const row of active)if(row[2]===kind){const line=row[3].map(([lat,lon])=>position(lat,lon,60));for(let j=1;j<line.length;j++)pts.push(line[j-1],line[j]);}
-      const l=new T.LineSegments(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:kind?0xf0a17f:0x65d7c8}));l.renderOrder=18;group.add(l);
+      if(!pts.length)continue;
+      const geometry=new LineSegmentsGeometry().setPositions(pts.flatMap(point=>point.toArray()));
+      const l=new LineSegments2(geometry,new LineMaterial({color:kind?0xffa77e:0x69e4d7,linewidth:2.2,depthWrite:false,toneMapped:false}));l.renderOrder=18;group.add(l);
     }
   }
   private clear(g:T.Group){for(const o of [...g.children]){const m=o as T.Mesh<T.BufferGeometry,T.Material>;m.geometry.dispose();m.material.dispose();g.remove(o);}}
