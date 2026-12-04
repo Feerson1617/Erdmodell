@@ -112,6 +112,6 @@ export function volcanoForms(s: Stage) {
   }
   s.explain(
     () =>
-      "Mauna Loa · 72 km breit. Zaōzan · 20 km breit. Relief jeweils zweifach überhöht. Ablagerungen und Eruptionen sind idealisiert. Wiederholte dünnflüssige Lavaströme bauen breite Flanken auf. Lava und lockerer Auswurf können steilere Schichtvulkane aufbauen. Die Eruptionsweise kann an einem Vulkan wechseln.",
+      "Mauna Loa · 72 km breit. Zaōzan · 20 km breit. Relief jeweils zweifach überhöht. Ablagerungen und Eruptionen sind idealisiert. Wiederholte dünnflüssige Lavaströme bauen breite Flanken auf. Lava und lockerer Auswurf können steilere Schichtvulkane aufbauen. Auch Schildvulkane können explosiv ausbrechen. Auch an Schichtvulkanen kann Lava ausfließen.",
   );
 }

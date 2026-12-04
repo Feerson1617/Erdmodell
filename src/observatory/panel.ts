@@ -540,7 +540,7 @@ export class Observatory {
     if(t.compare&&t.overview){const centre=t.align();if(centre){this.world.nav.fly({...centre,d:17400,tilt:0,bearing:0},true);return;}}
     const [lat,lon]=viewCentres[t.model][Math.round(Math.abs(t.year)/5)];
     // Look across the assembly so both the continental margins and the ocean are visible.
-    this.world.nav.fly({lat:lat*.6+12,lon:lon+32,d:17900,tilt:0,bearing:0},true);
+    this.world.nav.fly({lat:lat*.6+12,lon:lon+32,d:t.model==="past"?15100:17900,tilt:0,bearing:0},true);
   }
   private closeTime(){this.timePins.clear();this.timeline?.dispose();this.timeline=undefined;$("g-split-caption")?.remove();}
   private drawTime(){
@@ -624,7 +624,7 @@ export class Observatory {
           }
         }
       }
-      this.timePins.draw(labels,[$("obswitch"),$("observation-controls")],this.timeLayout);
+      this.timePins.draw(labels,[$("obswitch"),$("observation-controls")],this.timeLayout,t.model==="past");
     }
     const station=$<HTMLSelectElement>("g-station"),year=Math.round(t.year);
     const stationValue=Number.isInteger(t.year)?String(t.year):"";

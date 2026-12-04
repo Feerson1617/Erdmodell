@@ -82,6 +82,9 @@ export const regionViews: Record<
   },
 };
 export const families = {
+  stratovolcano:{title:"Japanischer Vulkanbogen",variants:{
+    arcSection:"Vulkanismus an Subduktionszonen",stratoLand:"Vulkanlandschaft im japanischen Inselbogen",
+    stratoBurst:"Ausbrechender Schichtvulkan",stratoCut:"Aufbau eines Vulkans"}},
   maars:{title:"Maarentstehung",variants:{maar:"Maarentstehung",dryMaar:"Trockenmaar",contactDetail:"Magma trifft auf Grundwasser"}},
   eifel:{title:"Vulkaneifel",variants:{eifel:"Vulkaneifel · Übersicht",towns:"Ulmen und Wittlich",wittlich:"Wittlich · Stadt und Relief",ulmen:"Ulmener Maar · Landschaft",aerial:"Ulmen · Draufsicht",lakeCut:"Aufbau des Sees"}},
   lakes:{title:"Seen und Gase",variants:{mixing:"Stabile Tiefenschichtung",turnover:"Jahreszeitliche Durchmischung",mixCompare:"Zwei Seetypen im Vergleich",dissolved:"Gelöstes Kohlendioxid",waterColumn:"Gasreiche Wassersäule",unsaturated:"Untersättigte Wassersäule",pipeCut:"Funktion des Entgasungsrohrs",profiles:"CO₂-Tiefenprofile aus Nyos",conductivity:"Leitfähigkeit im Nyos-See",inventory:"CO₂-Vorrat im Nyos-See",landCompare:"Ulmen und Nyos im Luftbild",lakeCompare:"Ulmener Maar und Nyos"}},
@@ -185,6 +188,8 @@ export const studyIds = [...Object.keys(atlasViews), ...Object.keys(regionViews)
   ...Object.values(families).flatMap(family => Object.keys(family.variants))];
 // The link is a reversible change of scale or model, accessible alongside free navigation.
 export const connections: Record<string, [string, string]> = {
+  arcSection:["place:zaozan","Japan auf der Erde"],stratoLand:["place:zaozan","Japan auf der Erde"],
+  stratoCut:["forms","Schild- und Schichtvulkan im Vergleich"],stratoBurst:["forms","Vulkanformen vergleichen"],
   maunaCut:["forms","Mit Zaōzan vergleichen"],zaoCut:["forms","Mit Mauna Loa vergleichen"],contactDetail:["maar","Zum ganzen Maar"],mixCompare:["dissolved","Gaslösung"],waterColumn:["nyos-event","Zur Ausbreitung im Tal"],pipeCut:["profiles","Historische Tiefenprofile"],profiles:["inventory","Gesamtvorrat zeigen"],inventory:["profiles","Tiefenprofile zeigen"],conductivity:["profiles","CO₂ zeigen"],landCompare:["lakeCompare","Gemeinsamer Maßstab"],forms:["place:maunaloa","Hawaii auf der Erde"],
   shield:["lava","Lavafluss zeigen"], lava:["forms","Mit Japan vergleichen"],cone:["plume","Eruption zeigen"],plume:["storage","Magmatischer Untergrund"],
   storage:["degassing","Gastransport"],degassing:["monitor","Zur Überwachung"],contact:["maar","Zur Maarentstehung"],

@@ -19,7 +19,8 @@ if payloads:
 else:
     embedded=json.loads(re.search(r'<script>const embedded=(.+?), urls=new Map\(\);',html).group(1))
 with ZipFile(app_zip) as z:
-    package=z.read("GeoRisiko.app/Contents/Resources/app.asar")
+    bundle,=[key for key in z.namelist() if key.endswith(".app/Contents/Resources/app.asar")]
+    package=z.read(bundle)
 header_size=struct.unpack_from("<I",package,4)[0]
 json_size=struct.unpack_from("<I",package,12)[0]
 header=json.loads(package[16:16+json_size])

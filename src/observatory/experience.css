@@ -519,3 +519,8 @@ body.geo-experience.geo-tools-open #desk:has(#geo-advanced-playback button:not([
 #dialog.term-reading {width:min(360px,92vw);padding:16px;margin:0;inset:auto 10px 60px auto;max-height:42svh}
 #dialog.term-reading::backdrop {background:transparent}
 #dialog.term-reading h2 {font-size:1.15rem}
+
+#geo-dates { display:flex; gap:2px; align-items:center; order:-2; }
+#geo-dates[hidden],#geo-phase[hidden] {display:none;}
+#geo-dock #geo-dates button { min-width:28px; padding:4px 6px; font-variant-numeric:tabular-nums; }
+#geo-phase { order:-2; }

@@ -3,6 +3,7 @@ import { explorationMenu, type MenuTarget } from "./exploration-menu";
 import { towns } from "../seismology/ulmen-wittlich";
 import {seismicLegend} from "../seismology/legend";
 import { atlasViews,connections,familyOf,isView,titleFor } from "../seismology/catalog";
+import {eruptionPhases} from "../seismology/stratovolcano";
 import {presetOptions} from "../seismology";
 import { BufferGeometry, LineSegments, LineBasicMaterial } from "three";
 import germany from "./deutschland-grenze.json";
@@ -63,6 +64,12 @@ const groups = (select: HTMLSelectElement, title: string) => {
   return group;
 };
 
+const plateLinks: Record<string,string> = {
+  past:"Zeitreise der Kontinente", plates:"Heutige Erdplatten", global:"Arten der Plattengrenzen",
+  "process-ridge":"Divergenz · Ozeanischer Rücken", "process-rift":"Divergenz · Grabenbruch",
+  "process-transform":"Transformbewegung", "process-collision":"Konvergenz · Kontinentkollision",
+  "process-subduction":"Subduktion", "seismic-arcSection":"Magmenbildung im Vulkanbogen"
+};
 const studySources:Record<string,string>={
       towns:"Amtliches Luftbild · Norden oben · Relief dreifach überhöht",
       wittlich:"Amtliches Luftbild und Oberflächenmodell",
@@ -224,7 +231,7 @@ export class GeographicExperience {
     for(const [id,name] of Object.entries({distribution:"Globale Erdbebenverteilung",park:"Erdbebenentstehung",strike:"Bruchmechanismen",particles:"Seismische Wellen",rays:"Wellen im Erdinneren",moment:"Magnitude und Intensität",observed:"Japan · Erdbebenherde",vt:"Vulkanische Seismizität"}))
       option(seismic,"seismic-"+id,name);
     const volcanism=groups(topics,"Vulkanismus");
-    for(const id of ["zao","forms","shield","cone","storage","degassing","contact"])option(volcanism,"seismic-"+id,titleFor(id));
+    for(const id of ["stratoBurst","stratoCut","arcSection","forms","stratoLand","zao","shield","cone","storage","degassing","contact"])option(volcanism,"seismic-"+id,id==="forms"?"Schild- und Schichtvulkan im Vergleich":titleFor(id));
     option(volcanism,"seismic-zaoCut","Japan · Schichtvulkan");
     const lakeTopics=groups(topics,"Maare und Seen");
     for(const id of ["maar","eifel","ulmen","mixCompare","mixing","dissolved","waterColumn","pipeCut","profiles","landCompare","lakeCompare"])option(lakeTopics,"seismic-"+id,titleFor(id));
@@ -291,6 +298,7 @@ export class GeographicExperience {
       const description = observing ? "Die Ansicht ist zur eigenständigen Beobachtung geöffnet." :
         [title, this.orient(), el("geo-model-limit").hidden ? "" : el("geo-model-limit").textContent].filter(Boolean).join(" · ");
       const actions = [];
+      if (familyOf(id)==="stratovolcano") actions.push(id==="arcSection" ? "Vom Graben entlang der abtauchenden Platte zum Mantelkeil und zum Inselbogen blicken. Unter Darstellungen die Vulkanlandschaft öffnen." : "Eine Ausbruchsphase wählen oder abspielen. Schnitt und Außenansicht zeigen denselben Kegel. Unter Darstellungen zum Vulkanbogen oder zum Formenvergleich wechseln.");
       const available = (id: string) => {
         const node=el(id);
         return node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible";
@@ -332,10 +340,21 @@ export class GeographicExperience {
     });
     this.toolbar.id = "geo-dock";
     this.toolbar.innerHTML =
-      '<button id="geo-back" hidden>Zurück</button><button id="geo-skip" hidden>Fahrt beenden</button><button id="geo-land" hidden>Regionales Relief</button><button id="geo-section" hidden>Schnitt öffnen</button><button id="geo-return" hidden>Auf der Erde zeigen</button><button id="geo-play" hidden>Abspielen</button><input id="geo-time" aria-label="Modellzeit" type="range" hidden><button id="geo-step" hidden>Schritt</button><button id="geo-reset" hidden>Zurücksetzen</button><select id="geo-preset" aria-label="Darstellungen" hidden></select><select id="geo-info" aria-label="Informationstiefe"><option value="observe">Beobachten</option><option value="neutral">Beobachten ohne Ort</option><option value="terms" selected>Fachbegriffe</option><option value="explain">Erklären</option></select><button id="geo-release" hidden>Begriff freigeben</button><button id="geo-clear" hidden>Freigabe löschen</button><button id="geo-tools" aria-expanded="false">Werkzeuge</button>';
+      '<button id="geo-back" hidden>Zurück</button><button id="geo-skip" hidden>Fahrt beenden</button><button id="geo-land" hidden>Regionales Relief</button><button id="geo-section" hidden>Schnitt öffnen</button><button id="geo-return" hidden>Auf der Erde zeigen</button><button id="geo-play" hidden>Abspielen</button><input id="geo-time" aria-label="Modellzeit" type="range" hidden><select id="geo-phase" aria-label="Ausbruchsphase" hidden></select><div id="geo-dates" aria-label="Zeitschnitte in Millionen Jahren vor heute" hidden></div><button id="geo-step" hidden>Schritt</button><button id="geo-reset" hidden>Zurücksetzen</button><select id="geo-preset" aria-label="Darstellungen" hidden></select><select id="geo-info" aria-label="Informationstiefe"><option value="observe">Beobachten</option><option value="neutral">Beobachten ohne Ort</option><option value="terms" selected>Fachbegriffe</option><option value="explain">Erklären</option></select><button id="geo-release" hidden>Begriff freigeben</button><button id="geo-clear" hidden>Freigabe löschen</button><button id="geo-tools" aria-expanded="false">Werkzeuge</button>';
+    const phase=this.toolbar.querySelector<HTMLSelectElement>("#geo-phase")!;
+    for(const [value,name] of eruptionPhases) phase.add(new Option(name,String(value)));
+    phase.onchange=()=>this.setTime(Number(phase.value));
+    const dates=this.toolbar.querySelector<HTMLElement>("#geo-dates")!;
+    for(const age of [250,200,150,100,50,0]){
+      const button=document.createElement("button");button.textContent=age===0?"Heute":String(age);
+      button.title=age===0?"Heute":"Vor "+age+" Millionen Jahren";
+      button.onclick=()=>this.setTime(-age);dates.append(button);
+    }
+    const reverse=document.createElement("button");reverse.textContent="←";reverse.title="Rückwärts abspielen";
+    reverse.setAttribute("aria-label",reverse.title);reverse.onclick=()=>optional("g-reverse")?.click();dates.prepend(reverse);
     this.secondary.id = "geo-secondary";
     this.secondary.append(...[...this.toolbar.children].filter(node =>
-      !["geo-play", "geo-time", "geo-reset"].includes(node.id)));
+      !["geo-play", "geo-time", "geo-reset","geo-dates","geo-phase"].includes(node.id)));
     this.toolbar.prepend(this.secondary);
     this.advancedPlayback.id = "geo-advanced-playback";
     this.advancedPlayback.append(this.secondary.querySelector("#geo-step")!);
@@ -383,7 +402,8 @@ export class GeographicExperience {
     el("geo-land").onclick = () => void this.relief();
     el("geo-section").onclick = () => {
       const p = this.currentPlace();
-      if(this.atVent()) void this.topic(this.atVent()==="maunaloa"?"seismic-maunaCut":"seismic-zaoCut");
+      if(["stratoBurst","stratoLand","stratoCut"].includes(this.obs.lessonView??"")) {this.closePresentationTools();void this.topic(this.obs.lessonView==="stratoCut"?"seismic-stratoBurst":"seismic-stratoCut",this.obs.study?.time);}
+      else if(this.atVent()) void this.topic(this.atVent()==="maunaloa"?"seismic-maunaCut":"seismic-zaoCut");
       else if (p) this.openSection(p.model);
     };
     el("geo-return").onclick = () => {
@@ -436,6 +456,7 @@ export class GeographicExperience {
       const select = e.target as HTMLSelectElement;
       const id = select.value, current = this.obs.lessonView;
       if (!id) return;
+      if(id.startsWith("lesson:")){this.closePresentationTools();select.value="";void this.topic(id.slice(7));return;}
       if (id.startsWith("compare:")) {
         const field = document.querySelector<HTMLSelectElement>(".lake-evidence select");
         if (field) {
@@ -456,7 +477,8 @@ export class GeographicExperience {
         const target = id.startsWith("related:") ? id.slice(8) : id;
         const gasExample = ["waterColumn","unsaturated"].includes(current) &&
           ["waterColumn","unsaturated"].includes(target);
-        const time = gasExample ? this.obs.study?.time : undefined;
+        const sameEruption=["stratoBurst","stratoCut"].includes(current) && ["stratoBurst","stratoCut"].includes(target);
+        const time = gasExample || sameEruption ? this.obs.study?.time : undefined;
         select.value = "";
         this.closePresentationTools();
         void this.topic(isView(target) ? "seismic-" + target : target, time);
@@ -876,6 +898,7 @@ export class GeographicExperience {
   private orient() {
     const id=this.obs.lessonView;
     if(this.atVent()) return (this.atVent()==="maunaloa"?"Pazifik › Hawaii › Mauna Loa":"Asien › Japan › Zaōzan")+" · Regional";
+    if(familyOf(id??"")==="stratovolcano")return "Asien › Japan › Inselbogen · idealisiertes Modell";
     if(id==="maunaCut")return "Pazifik › Hawaii › Mauna Loa · Geländeschnitt";
     if(id==="zaoCut")return "Asien › Japan › Zaōzan · Geländeschnitt";
     if(id==="forms")return "Hawaii › Mauna Loa · Japan › Zaōzan";
@@ -1100,7 +1123,7 @@ export class GeographicExperience {
         back: this.history.length > 0,
         skip: !!this.world.nav.flight,
         land: !!p && (p.bathy || p.site) && this.focus.overview && this.settled,
-        section: this.atVent() || !!p && !s && this.settled,
+        section: ["stratoBurst","stratoLand","stratoCut"].includes(this.obs.lessonView??"") || this.atVent() || !!p && !s && this.settled,
         return:
           (!!s && !s.interior) ||
           (!!r && r.spec.theme !== "forces" && r.spec.theme !== "lithosphere" && !this.currentPlace()),
@@ -1149,9 +1172,22 @@ export class GeographicExperience {
         preset.replaceChildren(...Array.from(src.options, (o) => o.cloneNode(true)));
         preset.value = src.value;
       }
+      const tectonic=this.obs.mode==="time" || this.world.mode==="plates"&&!this.obs.mode || this.focus.overview&&this.obs.mode==="map" || !!s&&!s.interior || this.atVent()==="zaozan" || this.obs.lessonView==="arcSection";
+      if(tectonic){
+        if(!src&&!this.obs.lessonView)preset.replaceChildren(new Option("Darstellungen",""));
+        const group=groups(preset,"Plattentektonik");
+        for(const [key,name] of Object.entries(plateLinks)) option(group,"lesson:"+key,name);
+        preset.hidden=this.depth==="observe";
+      }
       if (this.obs.mode === "map" && this.focus.overview && !this.obs.atlasState)
         el("geo-tools").hidden = true;
     }
+    text(el("geo-section"),this.obs.lessonView==="stratoCut"?"Außenansicht":"Schnitt öffnen");
+    const historic=this.obs.timeState?.scenario==="past";
+    el("geo-dates").hidden=!historic;
+    const phase=el<HTMLSelectElement>("geo-phase");
+    phase.hidden=!["stratoLand","stratoCut","stratoBurst"].includes(this.obs.lessonView??"");
+    if(!phase.hidden)phase.value=String(eruptionPhases.filter(([v])=>v<=(this.obs.study?.time??0)+.001).at(-1)?.[0]??0);
     const ready = this.settled;
     const orientation = ready ? this.orient() : "Ortswechsel …";
     el("geo-crumb").dataset.settled = String(ready);
@@ -1171,11 +1207,11 @@ export class GeographicExperience {
         this.atVent() ? viewpoints[this.atVent()!][0] : this.obs.lessonView ? titleFor(this.obs.lessonView) : this.focus.lake ? lakeSites[this.focus.lake].name+" auf der Erde" : this.focus.country === "Kamerun" ? "Kamerun in Zentralafrika" : this.nationalBoundary.visible ? "Deutschland in Mitteleuropa" : !this.obs.mode && this.world.mode==="globe" && !orientation.includes("Global") ? orientation.split(" · ")[0] : globeOutsideSite ? "Die Erde im Überblick" : modelTitle(this.obs, this.world),
       );
     for (const [id, value] of [
-      ["geo-clock", !staticModel && (ready || !!this.obs.timeState?.displayedTime) && !anonymous && !globeOutsideSite ? timeCaption(this.obs, this.world, this.depth==="explain") : ""],
+      ["geo-clock", !staticModel && (ready || !!this.obs.timeState?.displayedTime) && (!anonymous || historic) && !globeOutsideSite ? timeCaption(this.obs, this.world, this.depth==="explain") : ""],
       [
         "geo-legend",
         ready && !anonymous
-          ? this.nationalBoundary.visible
+          ? historic?"Hell · Kontinentalbereiche mit Schelf   |   Blau · Ozean   |   Gold · rekonstruierte Plattengrenzen":this.nationalBoundary.visible
             ? "Helle Linie · Staatsgrenze Deutschlands, generalisiert"
             : mapLegend(this.obs, this.world)
           : "",
@@ -1190,8 +1226,8 @@ export class GeographicExperience {
     }
     const note = el("geo-model-limit");
     const id=this.obs.lessonView;
-    const seismicLimit=id && this.obs.study ? (studySources[id] ?? (id==="record"?"Originalmessung · EarthScope / IU · keine Modellkurve":familyOf(id)==="section"?"ComCat · M ≥ 4,5 · 2019–2023 · Profilprojektion · Tiefe 1,33-fach überhöht":familyOf(id)==="core"?"IASP91 · berechnete Laufwege · Quelle in 15 km Tiefe":familyOf(id)==="magma"?"Möglicher Modellverlauf · Ursache und Eruptionszeitpunkt bleiben offen":"Anschauungsmodell · Bewegung didaktisch überhöht")):"";
-    const limit = (id&&r?.ruptureAnalysis&&r.spec.theme==="earthquake" ? "Schematisches Ereignis · Versatz überhöht" : "") || seismicLimit ||
+    const seismicLimit=id && this.obs.study ? (studySources[id] ?? (familyOf(id)==="stratovolcano"?"Japanischer Inselbogen · idealisierte Geometrie · beschleunigte Modellzeit":id==="record"?"Originalmessung · EarthScope / IU · keine Modellkurve":familyOf(id)==="section"?"ComCat · M ≥ 4,5 · 2019–2023 · Profilprojektion · Tiefe 1,33-fach überhöht":familyOf(id)==="core"?"IASP91 · berechnete Laufwege · Quelle in 15 km Tiefe":familyOf(id)==="magma"?"Möglicher Modellverlauf · Ursache und Eruptionszeitpunkt bleiben offen":"Anschauungsmodell · Bewegung didaktisch überhöht")):"";
+    const limit = (historic ? "Überflutete Kontinentalränder sind eingeschlossen. Frühere Küstenlinien und Flachmeere sind nicht rekonstruiert." : "") || (id&&r?.ruptureAnalysis&&r.spec.theme==="earthquake" ? "Schematisches Ereignis · Versatz überhöht" : "") || seismicLimit ||
       (this.focus.overview && !this.focus.country && !this.focus.lake && this.obs.mode === "map" && !this.obs.atlasState
         ? "Heute gleichzeitig · Pfeile: relative Bewegungsrichtung nach PB2002 · unterschiedliche natürliche Geschwindigkeiten"
         : this.obs.atlasState?.layers.some((k) => k === "age" || k === "magnetic")

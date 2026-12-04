@@ -1,3 +1,4 @@
+import { stratovolcano, arcSection } from "./stratovolcano";
 import { Stage, type SeismicState } from "./stage";
 import { familyOf, titleFor, viewOptions } from "./catalog";
 import { faultStudy, intrusion, japan, sources } from "./geology";
@@ -19,7 +20,9 @@ export function createSeismic(
 ) {
   const stage = new Stage(gl, id),
     f = familyOf(id);
-  if(id==="contactDetail")contactDetail(stage);
+  if(id==="arcSection")arcSection(stage);
+  else if(f==="stratovolcano")stratovolcano(stage);
+  else if(id==="contactDetail")contactDetail(stage);
   else if(["forms","maunaCut","zaoCut"].includes(id))volcanoForms(stage);
   else if(id==="lakeCompare")compareBasins(stage);
   else if(id==="inventory")historicalInventory(stage);
@@ -41,7 +44,7 @@ export function createSeismic(
   else if (id === "record") realRecord(stage);
   else waveField(stage);
   stage.time =
-    ["maars","eifel","lakes","plumbing"].includes(f??"") ? 0 : f === "faults" ? 0.23 : f === "section" ? 0 : id === "record" ? 1 : 0.36;
+    id==="stratoBurst" || id==="stratoCut" ? .62 : id==="stratoLand" ? 0 : ["maars","eifel","lakes","plumbing"].includes(f??"") ? 0 : f === "faults" ? 0.23 : f === "section" ? 0 : id === "record" ? 1 : 0.36;
   if (state) stage.restore(state);
   return stage;
 }

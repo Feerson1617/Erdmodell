@@ -60,7 +60,7 @@ export class AnnotationLayer {
     this.frame = undefined;
   }
 
-  draw(labels: Annotation[], obstacles: HTMLElement[], revision: number) {
+  draw(labels: Annotation[], obstacles: HTMLElement[], revision: number, compact = false) {
     if (!labels.length) {
       if (this.host.childElementCount) this.host.replaceChildren();
       return;
@@ -115,7 +115,7 @@ export class AnnotationLayer {
       if (label.phase && button.dataset.phase !== label.phase) button.dataset.phase = label.phase;
       if(button.firstElementChild?.textContent!==label.name)button.firstElementChild!.textContent=label.name;
       const explain=document.body.dataset.infoDepth==="explain" && !document.body.classList.contains("observing");
-      const caption=explain ? label.text.split(/(?<=[.!?])\s+/)[0] : "";
+      const caption=explain && !compact ? label.text.split(/(?<=[.!?])\s+/)[0] : "";
       let small=button.querySelector("small");
       if(caption){if(!small){small=document.createElement("small");button.append(small);}if(small.textContent!==caption)small.textContent=caption;}
       else small?.remove();
