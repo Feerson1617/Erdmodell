@@ -1176,7 +1176,12 @@ export class GeographicExperience {
       if(tectonic){
         if(!src&&!this.obs.lessonView)preset.replaceChildren(new Option("Darstellungen",""));
         const group=groups(preset,"Plattentektonik");
-        for(const [key,name] of Object.entries(plateLinks)) option(group,"lesson:"+key,name);
+        const current=this.obs.lessonView?"seismic-"+this.obs.lessonView
+          :s?.models.length===1?"process-"+s.models[0]
+          :this.obs.timeState?.scenario==="past"?"past"
+          :this.world.mode==="plates"&&!this.obs.mode?"plates"
+          :this.obs.mode==="map"&&this.focus.overview?"global":"";
+        for(const [key,name] of Object.entries(plateLinks)) if(key!==current)option(group,"lesson:"+key,name);
         preset.hidden=this.depth==="observe";
       }
       if (this.obs.mode === "map" && this.focus.overview && !this.obs.atlasState)
