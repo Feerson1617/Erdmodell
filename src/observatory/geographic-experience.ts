@@ -1236,7 +1236,7 @@ export class GeographicExperience {
     }
     if (timeline && timeline.year === 0) { this.seekPlate(0); return; }
     this.plateControls.element.hidden = !(timeline || (!this.obs.mode && this.world.mode === "plates"));
-    if (!this.plateControls.element.hidden) this.plateControls.update(timeline?.year ?? 0, timeline?.model ?? "past", timeline?.playing ?? false, timeline?.direction ?? 1);
+    if (!this.plateControls.element.hidden) this.plateControls.update(timeline?.year ?? 0, timeline?.model ?? "past", timeline?.playing ?? false, timeline?.direction ?? 1, timeline?.compare ? timeline.second : undefined);
     if (!timeline && this.world.mode !== "plates") this.returnToAtlas = undefined;
     const historic=timeline?.model==="past";
     el("geo-dates").hidden=!historic;

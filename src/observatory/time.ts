@@ -179,7 +179,7 @@ export class TimeGlobe {
     this.reconstruction.boundaries(this.model,this.year,0,this.showBoundaries);
     this.reconstruction.boundaries(this.second,this.year,1,this.compare&&this.showBoundaries);
     this.rotate(this.model,0);this.updateMarkers();
-    if(!this.primary.sphere.visible || (this.model!=="past" && !this.ready)){
+    if(!this.primary.sphere.visible || (this.model!=="past" && (!this.models || !this.reconstruction.ready))){
       if(!this.displayedTime)gl.clear();
       return true;
     }

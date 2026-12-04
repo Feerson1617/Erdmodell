@@ -51,9 +51,9 @@ export class PlateTimeControls {
     }
     this.element.append(this.clock, this.reverse, this.range, this.forward, today, this.slice, this.scenario);
   }
-  update(year: number, model: Scenario, playing: boolean, direction: number) {
+  update(year: number, model: Scenario, playing: boolean, direction: number, comparison?: Scenario) {
     if (model !== "past") this.future = model;
-    const end = scenarios[this.future].end;
+    const end = Math.min(scenarios[this.future].end, comparison ? scenarios[comparison].end : Infinity);
     if (end !== this.lastEnd) {
       this.range.max = String(end);
       this.slice.replaceChildren(new Option("Zeitschnitt …", ""));

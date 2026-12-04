@@ -541,3 +541,5 @@ body[data-observatory="time"] :is(#geo-dates,#geo-time,#geo-play,#geo-reset,#geo
   #plate-timeline:not([hidden]) {left:auto;right:9px;bottom:8px;transform:none;}
   .view:has(#plate-timeline:not([hidden])) #geo-legend {max-width:calc(100% - 755px);}
 }
+
+body[data-observatory="time"]:has(#g-split-caption:not([hidden])) #geo-clock:not([hidden]) {display:block!important;}
