@@ -539,8 +539,9 @@ export class Observatory {
     const t=this.timeline;if(!t)return;
     if(t.compare&&t.overview){const centre=t.align();if(centre){this.world.nav.fly({...centre,d:17400,tilt:0,bearing:0},true);return;}}
     const [lat,lon]=viewCentres[t.model][Math.round(Math.abs(t.year)/5)];
-    // Look across the assembly so both the continental margins and the ocean are visible.
-    this.world.nav.fly({lat:lat*.6+12,lon:lon+32,d:t.model==="past"?15100:17900,tilt:0,bearing:0},true);
+    // Centre the opening Atlantic between the reconstructed African and American blocks.
+    const past=t.model==="past";
+    this.world.nav.fly({lat:past?lat*.7:lat*.6+12,lon:past?lon-24:lon+32,d:past?15100:17900,tilt:0,bearing:0},true);
   }
   private closeTime(){this.timePins.clear();this.timeline?.dispose();this.timeline=undefined;$("g-split-caption")?.remove();}
   private drawTime(){
