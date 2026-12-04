@@ -1,3 +1,4 @@
+import { plateColour } from "./plate-colour";
 import * as T from "three";
 import {position,R} from "../geo";
 import {localAsset} from "../assets";
@@ -28,10 +29,12 @@ export class Reconstructions{
       vertexShader:`attribute vec3 temporal;uniform sampler2D rot;uniform float count,age,selected;varying vec3 globe,n;varying float mark,valid;
       void main(){vec4 q=texture2D(rot,vec2((temporal.x+.5)/count,.5));vec3 v=position+2.*cross(q.xyz,cross(q.xyz,position)+q.w*position);
       globe=normalize(v);n=normalMatrix*globe;valid=step(temporal.y,age)*step(age,temporal.z);mark=1.-step(.1,abs(temporal.x-selected));gl_Position=projectionMatrix*modelViewMatrix*vec4(v,1.);}`,
-      fragmentShader:`uniform sampler2D first,second;uniform float blend;varying vec3 globe,n;varying float mark,valid;
+      fragmentShader:`uniform sampler2D first;varying vec3 globe,n;varying float mark,valid;
+      ${plateColour}
       void main(){if(valid<.5)discard;vec3 v=normalize(globe);vec2 uv=vec2(.5+atan(v.x,v.z)/6.2831853,.5+asin(v.y)/3.14159265);
-      vec3 masks=mix(texture2D(first,uv).rgb,texture2D(second,uv).rgb,blend);float light=clamp(dot(normalize(n),normalize(vec3(-.4,.6,1.))),0.,1.);
-      vec3 c=mix(vec3(.64,.63,.44),vec3(.91,.60,.35),mark);c=mix(c,vec3(.64,.46,.35),masks.b*.36);c=mix(c,vec3(.92,.80,.60),masks.g*.94);gl_FragColor=vec4(c*(.72+.32*light),1.);}`});
+      vec3 masks=texture2D(first,uv).rgb;
+      float light=clamp(dot(normalize(n),normalize(vec3(-.4,.6,1.))),0.,1.);
+      gl_FragColor=vec4(plateColour(masks,1.,mark,light),1.);}`});
     this.mesh=new T.Mesh(g,m);this.mesh.renderOrder=1;this.mesh.frustumCulled=false;this.land.add(this.mesh);
   }
   get ready(){return Boolean(this.mesh);}

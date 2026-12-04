@@ -5,7 +5,7 @@ let deadline = Date().addingTimeInterval(45)
 var running: NSRunningApplication?
 repeat {
     running = NSWorkspace.shared.runningApplications.first {
-        $0.bundleIdentifier == "de.georisiko.observatorium.g692" &&
+        $0.bundleIdentifier == "de.georisiko.observatorium.g6921" &&
         $0.bundleURL?.resolvingSymlinksInPath().standardizedFileURL.path == url.path
     }
     if running?.isFinishedLaunching == true { break }

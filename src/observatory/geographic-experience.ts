@@ -7,6 +7,7 @@ import {eruptionPhases} from "../seismology/stratovolcano";
 import {presetOptions} from "../seismology";
 import { BufferGeometry, LineSegments, LineBasicMaterial } from "three";
 import germany from "./deutschland-grenze.json";
+import { PlateTimeControls } from "./plate-time-controls";
 import { modelTitle, timeCaption, mapLegend, atlasLegendRows } from "./presentation-context";
 import { disclosure, restoreDisclosure, nextLabel, resetReveals } from "./reveal";
 import { type Bounds, nyosSite, regions as landscapes } from "../regions";
@@ -98,6 +99,50 @@ export class GeographicExperience {
     new LineBasicMaterial({ color: 0xffe49c }),
   );
 
+  private plateControls = new PlateTimeControls((year, direction, focus) => this.seekPlate(year, direction, focus), () => {
+    if (this.obs.timeState) this.obs.timeState.playing = false;
+  });
+  private returnToAtlas?: () => void;
+  private plateVisit = 0;
+  private seekPlate(year: number, direction?: number, focus = true) {
+    ++this.plateVisit;
+    let t = this.obs.timeState;
+    if (year === 0 && !direction) {
+      if (t) {
+        const restore = this.returnToAtlas;
+        this.returnToAtlas = undefined;
+        if (restore) restore(); else this.navigate("plates");
+      }
+      return;
+    }
+    if (direction && year === 0) year = direction;
+    const opening = !t;
+    if (!t) {
+      if (this.world.mode !== "plates" || this.obs.mode) this.navigate("plates");
+      const restore = this.baseHistory?.(), pose = {...this.world.nav.pose};
+      this.returnToAtlas = () => {
+        const visitAtReturn = this.plateVisit;
+        const previous = this.obs.timeState;
+        const current = () => this.plateVisit === visitAtReturn && (this.obs.timeState === previous || (!this.obs.mode && this.world.mode === "plates"));
+        if (restore) void restore(current).then(() => {
+          if (current()) { this.world.nav.stop(); this.world.nav.pose={...pose}; this.world.nav.goal={...pose}; }
+        });
+        else { this.navigate("plates"); this.world.nav.fly(pose,true); }
+      };
+      this.obs.openTime(true);
+      t = this.obs.timeState!;
+    }
+    const model = year < 0 ? "past" : this.plateControls.future;
+    const changed = model !== t.scenario;
+    t.scenario = model;
+    if (changed) t.compare = false;
+    t.gnss = "";
+    t.setYear(year);
+    if (direction) t.direction = direction;
+    t.playing = direction !== undefined;
+    if (focus && !direction) this.obs.focusTime();
+    if (changed || opening) this.obs.draw();
+  }
   private baseHistory?: () => (current: () => boolean) => Promise<void>;
   bindBaseHistory<T>(capture: () => T, restore: (value: T, current: () => boolean) => Promise<void>) {
     this.baseHistory = () => {
@@ -370,6 +415,7 @@ export class GeographicExperience {
     this.presentationTools.setAttribute("aria-label", "Steuerung der Präsentation");
     this.presentationTools.hidden = true;
     el("app").append(this.toolbar, this.presentationTools);
+    document.querySelector(".view")!.append(this.plateControls.element);
     this.pins.id = "geo-markers";
     this.lakePin.hidden=true;
     this.lakePin.onclick=()=>{if(this.focus.lake==="ulmen")void this.map("ulmen");else if(this.focus.lake==="nyos")void this.topic("nyos");};
@@ -831,12 +877,8 @@ export class GeographicExperience {
       }
     } else if (value === "events") await this.obs.openMap();
     else if (value === "past" || value === "future") {
-      this.obs.openTime();
-      if (value === "future") {
-        const s = el<HTMLSelectElement>("g-scenario");
-        s.value = "aurica";
-        s.dispatchEvent(new Event("change"));
-      }
+      if (value === "future") this.plateControls.future = "aurica";
+      this.seekPlate(value === "past" ? -250 : 50);
     } else if (["quake", "sea", "volcano", "risk"].includes(value)) {
       const id = value === "sea" ? "japan" : value === "volcano" ? "hawaii" : "san";
       await this.obs.openRegion(
@@ -1188,7 +1230,12 @@ export class GeographicExperience {
         el("geo-tools").hidden = true;
     }
     text(el("geo-section"),this.obs.lessonView==="stratoCut"?"Außenansicht":"Schnitt öffnen");
-    const historic=this.obs.timeState?.scenario==="past";
+    const timeline = this.obs.timeState;
+    if (timeline && timeline.year === 0 && !timeline.gnss) { this.seekPlate(0); return; }
+    this.plateControls.element.hidden = !(timeline || (!this.obs.mode && this.world.mode === "plates"));
+    if (!this.plateControls.element.hidden) this.plateControls.update(timeline?.year ?? 0, timeline?.model ?? "past", timeline?.playing ?? false, timeline?.direction ?? 1);
+    if (!timeline && this.world.mode !== "plates") this.returnToAtlas = undefined;
+    const historic=timeline?.model==="past";
     el("geo-dates").hidden=!historic;
     const phase=el<HTMLSelectElement>("geo-phase");
     phase.hidden=!["stratoLand","stratoCut","stratoBurst"].includes(this.obs.lessonView??"");
@@ -1236,7 +1283,7 @@ export class GeographicExperience {
     const note = el("geo-model-limit");
     const id=this.obs.lessonView;
     const seismicLimit=id && this.obs.study ? (studySources[id] ?? (familyOf(id)==="stratovolcano"?"Japanischer Inselbogen · idealisierte Geometrie · beschleunigte Modellzeit":id==="record"?"Originalmessung · EarthScope / IU · keine Modellkurve":familyOf(id)==="section"?"ComCat · M ≥ 4,5 · 2019–2023 · Profilprojektion · Tiefe 1,33-fach überhöht":familyOf(id)==="core"?"IASP91 · berechnete Laufwege · Quelle in 15 km Tiefe":familyOf(id)==="magma"?"Möglicher Modellverlauf · Ursache und Eruptionszeitpunkt bleiben offen":"Anschauungsmodell · Bewegung didaktisch überhöht")):"";
-    const limit = (historic ? "Überflutete Kontinentalränder sind eingeschlossen. Frühere Küstenlinien und Flachmeere sind nicht rekonstruiert." : "") || (id&&r?.ruptureAnalysis&&r.spec.theme==="earthquake" ? "Schematisches Ereignis · Versatz überhöht" : "") || seismicLimit ||
+    const limit = (historic ? "Kontinentalbereiche mit Schelf · keine damaligen Küstenlinien. Modellgrenzen im nächstliegenden 5-Mio.-Jahre-Zeitschnitt." : timeline ? "Mögliches Zukunftsszenario · Kontinentalblöcke mit Schelf. Nur im Modell angegebene Grenzen sind dargestellt." : "") || (id&&r?.ruptureAnalysis&&r.spec.theme==="earthquake" ? "Schematisches Ereignis · Versatz überhöht" : "") || seismicLimit ||
       (this.focus.overview && !this.focus.country && !this.focus.lake && this.obs.mode === "map" && !this.obs.atlasState
         ? "Heute gleichzeitig · Pfeile: relative Bewegungsrichtung nach PB2002 · unterschiedliche natürliche Geschwindigkeiten"
         : this.obs.atlasState?.layers.some((k) => k === "age" || k === "magnetic")

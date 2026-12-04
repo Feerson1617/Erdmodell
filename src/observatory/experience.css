@@ -524,3 +524,20 @@ body.geo-experience.geo-tools-open #desk:has(#geo-advanced-playback button:not([
 #geo-dates[hidden],#geo-phase[hidden] {display:none;}
 #geo-dock #geo-dates button { min-width:28px; padding:4px 6px; font-variant-numeric:tabular-nums; }
 #geo-phase { order:-2; }
+
+#plate-timeline:not([hidden]) {
+  position:absolute; z-index:6; bottom:44px; left:50%; transform:translateX(-50%);
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:5px;
+  width:max-content; max-width:calc(100% - 24px); padding:5px 8px;
+  background:#152724f5; color:#f1f5ec; border:1px solid #769286; border-radius:8px;
+}
+#plate-timeline :is(button,select) {min-height:32px; font-size:14px; padding:3px 7px;}
+#plate-clock {font-variant-numeric:tabular-nums; min-width:7em; text-align:center; font-size:14px;}
+#plate-age {width:clamp(82px,13vw,230px); accent-color:#b4d7b3; margin:0;}
+body[data-observatory="time"] :is(#geo-dates,#geo-time,#geo-play,#geo-reset,#geo-clock) {display:none!important;}
+@media (max-width:760px){#plate-timeline:not([hidden]){bottom:68px;gap:3px;}#plate-timeline select{max-width:140px;}}
+#desk #plate-timeline select {width:auto;}
+@media (min-width:1100px){
+  #plate-timeline:not([hidden]) {left:auto;right:9px;bottom:8px;transform:none;}
+  .view:has(#plate-timeline:not([hidden])) #geo-legend {max-width:calc(100% - 755px);}
+}

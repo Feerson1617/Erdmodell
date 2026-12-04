@@ -503,9 +503,9 @@ export class Observatory {
 
   }
   private timeline?:TimeGlobe;
-  openTime(){
-    this.base();this.mode="time";this.timeline=new TimeGlobe();this.mark();
-    this.focusTime();
+  openTime(keepCamera=false){
+    this.base(keepCamera);this.mode="time";this.timeline=new TimeGlobe();this.mark();
+    if (!keepCamera) this.focusTime();
     this.draw();
   }
   async openEvidence(evidence:"fossil"|"margin") {
@@ -535,13 +535,13 @@ export class Observatory {
       this.explainEvidence(name,$("g-evidence-info")?.textContent||"Die Markierung zeigt eine Belegregion in der Rekonstruktion.");
     }
   }
-  private focusTime(){
+  focusTime(){
     const t=this.timeline;if(!t)return;
     if(t.compare&&t.overview){const centre=t.align();if(centre){this.world.nav.fly({...centre,d:17400,tilt:0,bearing:0},true);return;}}
     const [lat,lon]=viewCentres[t.model][Math.round(Math.abs(t.year)/5)];
     // Centre the opening Atlantic between the reconstructed African and American blocks.
     const past=t.model==="past";
-    this.world.nav.fly({lat:past?lat*.7:lat*.6+12,lon:past?lon-24:lon+32,d:past?15100:17900,tilt:0,bearing:0},true);
+    this.world.nav.fly({lat:past?lat*.7:lat,lon:past?lon-24:lon,d:past?17600:18500,tilt:0,bearing:0},true);
   }
   private closeTime(){this.timePins.clear();this.timeline?.dispose();this.timeline=undefined;$("g-split-caption")?.remove();}
   private drawTime(){
@@ -614,6 +614,7 @@ export class Observatory {
           if(at)points.push({name:place,p:at.v.clone().normalize().multiplyScalar(R+29)});
         }
       }
+      if(t.year>0&&!t.compare)points.push(...t.futureLabels(0));
       const labels=points.flatMap(({name,p},i)=>{const xy=project(p,camera,canvas.clientWidth,canvas.clientHeight);
         return xy&&p.dot(camera.position.clone().sub(p))>0&&allowsLabel(name,i)?[{id:name,name,text:t.gnss?"Satellitenmessungen zeigen die heutige Bewegung.":t.layer?this.evidenceText(name,meaning):t.model==="past"?(name==="Panthalassa"?"Dieser große Ozean umgab Pangäa.":name==="Atlantischer Ozean"?"Zwischen Amerika und Europa bzw. Afrika liegt heute der Atlantik.":"Der Punkt verortet den Kontinentalbereich "+name.split(" · ")[0]+" im gewählten Zeitschnitt."):meaning,...xy}]:[];}).slice(0,4);
       if(t.compare){

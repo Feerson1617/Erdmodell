@@ -58,7 +58,7 @@ async function origin(key){
 const imageDigest=async()=>createHash("sha256").update(await page.screenshot({type:"jpeg",quality:45})).digest("hex").slice(0,16);
 const identify=a=>[a.id||a.label,a.kind,a.value].join("/");
 try {
- await page.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2-Web-Test.html")).href);await settled();
+ await page.goto(pathToFileURL(resolve("artifacts/GeoRisiko-G6.9.2.1-Web-Test.html")).href);await settled();
  const catalogue=[...(await visibleRoutes(page)).values()];
  for(const [i,entry] of catalogue.entries()){
    if(i%count!==shard)continue;

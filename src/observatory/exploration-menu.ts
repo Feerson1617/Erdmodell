@@ -78,9 +78,9 @@ export function explorationMenu(host: HTMLElement, topics: HTMLSelectElement, pl
     const id = "seismic-"+key;
     if (!routes.some(r=>r.id===id)) routes.push({kind:"topic", id, title:titleFor(key), group:"", detail:true});
   }
-  for(const [id,title] of Object.entries({past:"Zeitreise der Kontinente",plates:"Heutige Erdplatten",global:"Arten der Plattengrenzen","process-subduction":"Subduktion"}).reverse()){
+  for(const [id,title] of Object.entries({plates:"Erdplatten",past:"Zeitreise der Kontinente",future:"Zukunftsszenarien",global:"Arten der Plattengrenzen","process-subduction":"Subduktion"}).reverse()){
     const existing=routes.find(item=>item.kind==="topic"&&item.id===id);
-    if(existing) {routes.splice(routes.indexOf(existing),1);routes.unshift({kind:"topic",id,title,keywords:existing.title,group:plates});}
+    if(existing) {routes.splice(routes.indexOf(existing),1);routes.unshift({kind:"topic",id,title,keywords:[existing.title,id==="plates"?"Heutige Erdplatten Plattenatlas":id==="past"?"Pangäa Vergangenheit":id==="future"?"Aurica Novopangaea Amasia Pangaea Ultima":""].join(" "),group:plates,detail:id==="past"||id==="future"});}
   }
   routes.push(
     {kind:"topic",id:"wegener",title:"Wegeners Belege für die Kontinentaldrift",group:plates},

@@ -1,3 +1,4 @@
+import { plateColour } from "./plate-colour";
 import stations from "./gnss.json";
 import { Reconstructions } from "./reconstruction";
 import * as T from "three";
@@ -8,21 +9,18 @@ export const scenarios={past:{label:"Rekonstruktion",end:250},ultima:{label:"Pan
 export type Scenario=keyof typeof scenarios;
 type Evidence={name:string;kind:string;coords:[number,number][]};
 const fragment=`
-uniform sampler2D first,second;uniform float blend,future,rigid;varying vec2 coord;varying vec3 norm;
+uniform sampler2D first;uniform float future;varying vec2 coord;varying vec3 norm;
+${plateColour}
 void main(){
- float lat=abs(coord.y-.5)*2.;float light=clamp(dot(normalize(norm),normalize(vec3(-.4,.6,1.))),0.,1.);
+ float light=clamp(dot(normalize(norm),normalize(vec3(-.4,.6,1.))),0.,1.);
  vec3 sea=mix(vec3(.048,.17,.22),vec3(.11,.27,.32),light);
  float rim=pow(1.-abs(normalize(norm).z),4.);
  if(future>.5){gl_FragColor=vec4(sea*(.72+.32*light)+vec3(.11,.21,.24)*rim,1.);return;}
- vec3 a=texture2D(first,coord).rgb,b=texture2D(second,coord).rgb;
- float land=mix(a.x,b.x,blend),boundary=mix(a.y,b.y,blend);
- vec3 earth=mix(vec3(.57,.53,.355),vec3(.68,.72,.52),lat*.57+light*.36);
- earth=mix(earth,earth*vec3(1.10,.91,.78),future);
- vec3 col=mix(sea,earth,land*(1.-future)*(1.-rigid));col=mix(col,vec3(.66,.48,.33),mix(a.b,b.b,blend)*.23*(1.-future));col=mix(col,vec3(.89,.74,.51),boundary*.88);
- gl_FragColor=vec4(col*(.72+.32*light)+vec3(.11,.21,.24)*rim,1.);
+ vec3 mask=texture2D(first,coord).rgb;
+ gl_FragColor=vec4(plateColour(mask,0.,0.,light),1.);
 }`;
 function globe(){
- const material=new T.ShaderMaterial({uniforms:{first:{value:null},second:{value:null},blend:{value:0},future:{value:0},rigid:{value:0}},vertexShader:"varying vec2 coord;varying vec3 norm;void main(){coord=uv;norm=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:fragment});
+ const material=new T.ShaderMaterial({uniforms:{first:{value:null},future:{value:0}},vertexShader:"varying vec2 coord;varying vec3 norm;void main(){coord=uv;norm=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",fragmentShader:fragment});
  const geometry=new T.SphereGeometry(R,144,88).rotateY(-Math.PI/2);const sphere=new T.Mesh(geometry,material);sphere.visible=false;
  const scene=new T.Scene();scene.add(sphere);return {scene,sphere,material};
 }
@@ -34,7 +32,7 @@ export class TimeGlobe {
   displayedTime?: { year: number; scenario: Scenario; second?: Scenario };
   get ready(){return Boolean(this.displayed[0] && this.displayed[0]===this.channels[0] && (this.model==="past"?this.reconstruction.ready:this.models) && (!this.compare || (this.displayed[1] && this.displayed[1]===this.channels[1])));}
   reconstruction=new Reconstructions(this.primary.material.uniforms);
-  gnss="";tracking="";trail=false;follow=false;showBoundaries=false;comparison:Scenario="novo";
+  gnss="";tracking="";trail=false;follow=false;showBoundaries=true;comparison:Scenario="novo";
   readonly evidenceReady: Promise<void>;
   constructor(){this.primary.scene.add(this.markers,this.reconstruction.land,this.reconstruction.track,this.reconstruction.lines[0]);this.other.scene.add(this.reconstruction.lines[1]);
     void this.reconstruction.load().catch(()=>{if(!this.disposed)this.error="Die Kontinentalblöcke konnten nicht geladen werden. Die Karte zeigt den berechneten Zeitschnitt.";});this.evidenceReady=fetch(localAsset("data/g5/evidence.json")).then(r=>r.json()).then(data=>{this.evidence=data;this.previousMarks="";}).catch(()=>{this.error="Belegorte konnten nicht geladen werden.";});}
@@ -110,8 +108,8 @@ export class TimeGlobe {
   }
   private load(key:string){
     const existing=this.cache.get(key);if(existing){existing.used=++this.stamp;return existing.promise;}
-    const entry={used:++this.stamp,promise:new T.TextureLoader().loadAsync(localAsset("data/g5/time/"+key+".webp")),texture:undefined as T.Texture|undefined};
-    this.cache.set(key,entry);entry.promise.then(texture=>{entry.texture=texture;if(this.disposed)texture.dispose();else{texture.colorSpace=T.NoColorSpace;texture.wrapS=T.RepeatWrapping;texture.generateMipmaps=false;texture.minFilter=T.LinearFilter;}}).catch(()=>{this.cache.delete(key);});return entry.promise;
+    const entry={used:++this.stamp,promise:new T.TextureLoader().loadAsync(localAsset("data/g6921/"+key+".webp")),texture:undefined as T.Texture|undefined};
+    this.cache.set(key,entry);entry.promise.then(texture=>{entry.texture=texture;if(this.disposed)texture.dispose();else{texture.colorSpace=T.NoColorSpace;texture.wrapS=T.RepeatWrapping;texture.generateMipmaps=true;texture.minFilter=T.LinearMipmapLinearFilter;}}).catch(()=>{this.cache.delete(key);});return entry.promise;
   }
   private prepare(model:Scenario,idx:number){
     const view=idx?this.other:this.primary;
@@ -123,16 +121,22 @@ export class TimeGlobe {
       view.sphere.visible=true;
       return;
     }
-    const year=Math.min(Math.abs(this.year),scenarios[model].end),lo=Math.floor(year/5)*5,hi=Math.min(scenarios[model].end,lo+5),key=model+"-"+lo+":"+model+"-"+hi;
-    if(this.displayed[idx]===key){this.channels[idx]=key;view.material.uniforms.blend.value=(year-lo)/5;return;}
-    if(this.channels[idx]===key)return;this.channels[idx]=key;
-    void Promise.all([this.load(model+"-"+lo),this.load(model+"-"+hi)]).then(([a,b])=>{
+    const age = Math.round(Math.abs(this.year)/5)*5;
+    const key = "plates-" + age;
+    view.material.uniforms.future.value=0;
+    if(this.channels[idx]===key)return;
+    this.channels[idx]=key;
+    void this.load(key).then(texture=>{
       if(this.disposed||this.channels[idx]!==key)return;
-      Object.assign(view.material.uniforms.first,{value:a});view.material.uniforms.second.value=b;view.material.uniforms.future.value=+(model!=="past");
-      view.material.uniforms.blend.value=T.MathUtils.clamp((Math.abs(this.year)-lo)/5,0,1);view.sphere.visible=true;this.displayed[idx]=key;
-      const retain=new Set([...this.displayed,...this.channels].flatMap(s=>s.split(":")));
-      for(const [k,e] of [...this.cache].sort((a,b)=>a[1].used-b[1].used)){if(this.cache.size<=8)break;if(!retain.has(k)&&e.texture){e.texture.dispose();this.cache.delete(k);}}
-      const ahead=lo+5*(this.year<0?-this.direction:this.direction);if(ahead>=0&&ahead<=scenarios[model].end)void this.load(model+"-"+ahead).catch(()=>{});
+      view.material.uniforms.first.value=texture;
+      view.sphere.visible=true;this.displayed[idx]=key;
+      const retain = new Set([...this.displayed,...this.channels]);
+      for(const [k,e] of [...this.cache].sort((a,b)=>a[1].used-b[1].used)){
+        if(this.cache.size<=5)break;
+        if(!retain.has(k)&&e.texture){e.texture.dispose();this.cache.delete(k);}
+      }
+      const ahead=age-5*this.direction;
+      if(ahead>=0&&ahead<=250)void this.load("plates-"+ahead).catch(()=>{});
     }).catch(()=>{if(this.channels[idx]===key){this.error="Dieser Zeitschnitt fehlt. Bitte eine andere Zeit wählen.";this.playing=false;}});
   }
   setYear(y:number){const max=this.scenario==="past"?0:Math.min(scenarios[this.scenario].end,this.compare?scenarios[this.second].end:Infinity);this.year=T.MathUtils.clamp(y,-250,max);if(this.year<=0)this.compare=false;}
@@ -160,15 +164,17 @@ export class TimeGlobe {
   private pinGeo=new T.SphereGeometry(93,12,8);private pinMat=new T.MeshBasicMaterial({color:0xffae62});
   private lastImage="";cached=false;
   render(dt:number,gl:T.WebGLRenderer,camera:T.PerspectiveCamera){
-    if(this.playing){const max=this.scenario==="past"?0:Math.min(scenarios[this.scenario].end,this.compare?scenarios[this.second].end:Infinity);this.setYear(this.year+dt*this.speed*this.direction);if(this.year===max||this.year===-250)this.playing=false;}
+    if(this.playing){const max=this.scenario==="past"?0:Math.min(scenarios[this.scenario].end,this.compare?scenarios[this.second].end:Infinity);const next=this.year+dt*this.speed*this.direction;this.setYear(this.year*next<=0 ? 0 : next);if(this.year===0||this.year===max||this.year===-250)this.playing=false;}
     const image=[this.model,this.second,this.compare,this.overview,this.year,this.layer,this.tracking,this.trail,this.gnss,this.showBoundaries,this.evidence.length,this.reconstruction.ready,!!this.models,this.displayed.join(),gl.domElement.width,gl.domElement.height,camera.aspect,camera.fov,...camera.matrixWorld.elements].join("|");
     this.cached=this.ready&&!this.playing&&this.lastImage===image;if(this.cached)return true;
     this.lastImage=image;
+    this.prepare(this.model,0);
+    // Keep the last complete frame until the selected topology and land can be drawn together.
+    if(this.model==="past" && (this.displayed[0]!==this.channels[0] || !this.reconstruction.ready))return !!this.displayedTime;
     this.reconstruction.draw(Math.abs(this.year),this.model==="past",this.tracking,this.trail);
-    this.primary.material.uniforms.rigid.value=+(this.model==="past"&&this.reconstruction.ready);
     this.reconstruction.boundaries(this.model,this.year,0,this.showBoundaries);
     this.reconstruction.boundaries(this.second,this.year,1,this.compare&&this.showBoundaries);
-    this.rotate(this.model,0);this.prepare(this.model,0);this.updateMarkers();
+    this.rotate(this.model,0);this.updateMarkers();
     if(!this.primary.sphere.visible)return false;
     if(this.compare&&this.year>0){if(this.year>scenarios[this.second].end){this.setYear(scenarios[this.second].end);this.playing=false;}
       this.rotate(this.second,1);this.prepare(this.second,1);
