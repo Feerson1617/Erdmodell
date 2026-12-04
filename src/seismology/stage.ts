@@ -505,7 +505,7 @@ export class Stage {
     });
     geos.forEach((g) => g.dispose());
     mats.forEach((m) => {
-      if (m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial) m.map?.dispose();
+      if (m instanceof T.MeshStandardMaterial || m instanceof T.MeshBasicMaterial || m instanceof T.SpriteMaterial) m.map?.dispose();
       m.dispose();
     });
   }

@@ -39,7 +39,7 @@ const routes = [
 let favorite;
 try {
   for (const [i, file] of files.entries()) {
-    const version = i ? "G6.9.1" : "G6.9";
+    const version = i ? "G6.9.2" : "G6.9";
     const dir = join(
       process.env.G65_OUT || "test-results/G65/Vergleich",
       version,

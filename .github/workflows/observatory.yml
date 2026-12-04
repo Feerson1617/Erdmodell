@@ -23,7 +23,7 @@ jobs:
           name: Produktionsbuild
           path: |
             dist/
-            artifacts/GeoRisiko-G6.9.1-Web-Test.html
+            artifacts/GeoRisiko-G6.9.2-Web-Test.html
   browser:
     needs: build
     runs-on: ubuntu-24.04

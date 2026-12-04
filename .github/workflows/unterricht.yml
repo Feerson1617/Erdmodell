@@ -1,0 +1,53 @@
+name: GeoRisiko G6.9.2 · Unterrichtsprodukte
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+env:
+  ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+  G6_NATIVE_GPU: '1'
+  TEST_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+jobs:
+  mac:
+    name: ARM64 · Installation und Unterrichtswege
+    runs-on: macos-26
+    timeout-minutes: 165
+    env:
+      CSC_FOR_PULL_REQUEST: 'true'
+      G65_OUT: test-results/G65/App
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci && npm run mac:build
+      - run: bash scripts/mount-macos.sh
+      - run: python3 scripts/g52/product-check.py artifacts/macos/GeoRisiko-G6.9.2-macOS-arm64-app.zip artifacts/GeoRisiko-G6.9.2-Web-Test.html test-results/G65/Ressourcen.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: artifacts/macos/GeoRisiko-G6.9.2-macOS-arm64.dmg
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: artifacts/macos/GeoRisiko-G6.9.2-macOS-arm64-app.zip
+          archive: false
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          path: artifacts/GeoRisiko-G6.9.2-Web-Test.html
+          archive: false
+          if-no-files-found: error
+      - run: |
+          for route in A B C; do node tests/g692-classroom.mjs "$route" --installed; done
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Installations-und-Unterrichtspruefung
+          path: |
+            test-results/mac/installation.log
+            test-results/mac/SHA256.txt
+            test-results/G692/**/*.json
+            test-results/G692/**/*.jpg
